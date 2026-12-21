@@ -1,1 +1,273 @@
 
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暖暖探險尋寶記</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Noto Sans TC",sans-serif;background:#f4f1e6;color:#264653}
+header{background:#214e5b;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center}
+header h2{margin:0;font-size:21px}
+main{max-width:1150px;margin:auto;padding:25px}
+section{background:white;border-radius:22px;padding:25px;margin-bottom:22px;box-shadow:0 8px 25px #244b5510}
+h1,h2,h3{color:#214e5b}
+button{border:none;border-radius:12px;padding:12px 20px;background:#214e5b;color:white;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);background:#347889}
+.secondary{background:#e4ede4;color:#214e5b}
+.gold{background:#e8b95c;color:#493b1c}
+.hero{text-align:center;background:linear-gradient(135deg,#dcebdc,#f8e9c8)}
+.hero h1{font-size:clamp(32px,5vw,55px);margin:10px}
+.hero p{line-height:1.8}
+.characters{display:flex;justify-content:center;gap:25px;flex-wrap:wrap}
+.character{width:220px;border:3px solid transparent;border-radius:18px;padding:12px;cursor:pointer;background:#f8f7ef}
+.character.selected{border-color:#86b649;background:#e9f4df}
+.character img{width:100%;height:250px;object-fit:contain}
+.character h3{margin:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.pill{background:#e7f0e6;padding:9px 15px;border-radius:50px;font-weight:bold}
+.progress{height:12px;background:#e6e6df;border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:#86b649;width:0%;transition:.4s}
+.map{position:relative;min-height:550px;border-radius:20px;overflow:hidden;background:linear-gradient(145deg,#cce1c2,#e7efcf 55%,#b9d9b4)}
+.map:before{content:"";position:absolute;width:130%;height:110px;left:-15%;top:48%;background:#8ec9dc;border:8px solid #d9ebe0;border-radius:50%;transform:rotate(-18deg)}
+.map:after{content:"";position:absolute;width:130%;height:25px;left:-15%;top:30%;background:#f4e3b7;border:5px solid #fff8e6;border-radius:50%;transform:rotate(25deg)}
+.map-title{position:absolute;top:15px;left:15px;background:white;padding:10px 15px;border-radius:12px;z-index:3;font-weight:bold}
+.point{position:absolute;z-index:4;transform:translate(-50%,-50%);background:white;color:#264653;border:2px solid white;border-radius:13px;padding:7px 9px;font-size:12px;min-width:75px;max-width:110px;display:flex;flex-direction:column;align-items:center}
+.point span{font-size:22px}
+.point.done{background:#e7f4d7;border-color:#86b649}
+.point.locked{opacity:.55;filter:grayscale(1)}
+.point.current{border-color:#e8b95c;box-shadow:0 0 0 4px #e8b95c66}
+.player,.buddy{position:absolute;z-index:6;transform:translate(-50%,-50%);width:70px;height:100px;object-fit:contain;transition:left .5s,top .5s;pointer-events:none}
+.buddy{width:58px;height:85px;z-index:5}
+.quest{background:#f6f6ee;border-radius:15px;padding:20px;line-height:1.8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.spot{background:#f5f5ed;color:#264653;text-align:left;display:flex;gap:10px;align-items:center}
+.spot.done{background:#e7f4d7}
+.spot span{font-size:25px}
+#notice{line-height:1.8}
+footer{text-align:center;padding:25px;color:#6b8585}
+dialog{border:0;border-radius:20px;max-width:500px;width:90%;padding:25px}
+dialog::backdrop{background:#163b4bb0}
+@media(max-width:600px){main{padding:12px}.map{min-height:600px}.point{font-size:10px;min-width:55px;padding:5px}.point span{font-size:18px}.player{width:55px;height:80px}.buddy{width:45px;height:70px}}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🧭 基隆哪裡趣</h2>
+<span>暖暖探險尋寶記</span>
+</header>
+
+<main>
+
+<section class="hero">
+<h1>暖暖探險尋寶記</h1>
+<h3>21 個景點・21 枚探索徽章</h3>
+<p>暖暖藏著一份由 21 個地方故事組成的神秘寶藏。<br>
+選擇你的探險家，和夥伴一起踏上尋寶旅程吧！</p>
+</section>
+
+<section>
+<h2>① 選擇你的探險家</h2>
+<div class="characters">
+<div class="character" id="girlCard" onclick="choose('girl')">
+<img src="assets/girl.png" alt="女主角探險家">
+<h3>女主角</h3>
+<p>細心觀察家・擅長發現線索</p>
+</div>
+<div class="character" id="boyCard" onclick="choose('boy')">
+<img src="assets/boy.png" alt="男主角探險家">
+<h3>男主角</h3>
+<p>勇敢冒險家・喜歡探索未知</p>
+</div>
+</div>
+<p id="choiceText">請先選擇一位角色開始遊戲。</p>
+<button onclick="startGame()">開始冒險</button>
+<button class="secondary" onclick="resetGame()">重新開始</button>
+</section>
+
+<section>
+<h2>② 暖暖探險地圖</h2>
+<div class="stats">
+<div class="pill">探索景點：<span id="count">0</span> / 21</div>
+<div class="pill">獲得徽章：<span id="badgeCount">0</span></div>
+<div class="pill">稱號：<span id="rank">見習探險家</span></div>
+</div>
+<div class="progress"><div id="bar"></div></div>
+<br>
+<div class="map" id="map">
+<div class="map-title">📍 暖暖探索地圖</div>
+<img class="player" id="player" src="assets/girl.png" style="left:20%;top:20%">
+<img class="buddy" id="buddy" src="assets/boy.png" style="left:24%;top:25%">
+</div>
+<p>點擊景點前往探索，完成任務後會解鎖下一個景點。</p>
+</section>
+
+<section>
+<h2>③ 目前任務</h2>
+<div class="quest">
+<h3 id="questTitle">等待出發</h3>
+<p id="questText">選擇角色並開始冒險。</p>
+<p><b>任務目標：</b><span id="questGoal">前往第一個景點</span></p>
+<p id="notice">完成探索即可獲得徽章。</p>
+<button class="gold" id="completeBtn" onclick="completeTask()" disabled>完成探索任務</button>
+</div>
+</section>
+
+<section>
+<h2>④ 暖暖探索圖鑑</h2>
+<p>收集 21 枚徽章，成為暖暖傳奇探險家！</p>
+<div class="grid" id="collection"></div>
+</section>
+
+</main>
+
+<footer>《基隆哪裡趣》暖暖探險尋寶記</footer>
+
+<dialog id="storyDialog">
+<h2 id="dialogTitle"></h2>
+<p id="dialogText"></p>
+<p id="dialogGoal"></p>
+<button onclick="closeDialog()">開始探索</button>
+</dialog>
+
+<script>
+const spots=[
+["暖暖車站","鐵道記憶","從車站出發，認識鐵道如何串起暖暖的生活與旅行。","尋找第一枚探索徽章。","🚉",20,20],
+["安德宮","信仰文化","觀察廟宇建築與裝飾，尋找地方信仰的線索。","發現廟宇中最有特色的裝飾。","⛩️",38,15],
+["金山街口壁畫","街區藝術","街角壁畫讓道路成為故事展場。","找出壁畫中最醒目的圖案。","🎨",55,20],
+["基隆河壺穴","自然地景","河水長時間沖刷岩石，形成特殊的自然地形。","觀察河流與岩石的形狀。","🪨",72,18],
+["雙生土地公廟","地方信仰","兩座土地公廟呈現地方居民的信仰記憶。","發現這個地點與生活的連結。","🏮",85,35],
+["百年幫浦間","產業記憶","老建築與設備記錄過去生活的痕跡。","尋找代表過去生活的物件。","⚙️",72,52],
+["卸煤櫃遺址","運輸歷史","遺址留下過去運輸與產業活動的線索。","找出與運輸有關的線索。","🏗️",55,60],
+["親水公園","水岸休憩","親水空間讓人靠近水域，欣賞自然。","找到適合觀察自然的角落。","🌿",38,72],
+["過港路郵局","日常生活","郵局連結人與人之間的訊息。","想一想信件如何連結遠方。","📮",20,60],
+["龜潭","自然探索","從水域與周邊環境觀察暖暖景色。","找出水域環境的一個特色。","🐢",15,42],
+["珍味香","地方美食","地方店家承載著熟悉的味道與生活記憶。","選出想帶回家的地方味道。","🥮",28,48],
+["金山寺","寺院文化","寺院與周邊環境展現地方信仰。","觀察建築與自然的關係。","🏯",42,42],
+["金山街古井","生活史跡","古井讓人想起過去居民取水的方式。","思考以前的人如何取得用水。","🪣",55,45],
+["福興宮","地方信仰","宮廟是祈福、交流與保存傳統的場所。","找出代表信仰文化的細節。","🏮",66,38],
+["暖壽山","山林景觀","山林帶來不同視野，是探索自然的好地方。","想像從高處觀察暖暖。","⛰️",82,28],
+["自來水公司","水資源","水資源設施與日常生活密切相關。","想出一個節約用水的方法。","💧",88,55],
+["暖暖運動公園","休閒生活","公園提供運動與休憩空間。","發現公園裡可以進行的活動。","🏞️",75,72],
+["景點壁畫","街區藝術","壁畫呈現地方特色與街區故事。","找出畫面中的地方特色。","🖌️",60,82],
+["暖東苗園","植物生態","植物讓人認識生長、照顧與環境。","觀察一種植物的葉片。","🌱",44,86],
+["西勢水庫","水域景觀","水庫展現水資源、地景與生態的連結。","思考水庫對生活的幫助。","🌊",28,82],
+["暖暖希望森林","森林探索","森林藏著許多值得發現的小細節。","找到森林裡值得留意的景物。","🌳",15,75]
+];
+
+let selected="girl",current=0,done=new Set(),started=false;
+
+function choose(type){
+selected=type;
+document.getElementById("girlCard").classList.toggle("selected",type==="girl");
+document.getElementById("boyCard").classList.toggle("selected",type==="boy");
+document.getElementById("choiceText").textContent=
+type==="girl"?"你選擇了女孩！男孩會跟隨你一起探險。":"你選擇了男孩！女孩會跟隨你一起探險。";
+updateCharacters();
+}
+
+function updateCharacters(){
+let player=document.getElementById("player");
+let buddy=document.getElementById("buddy");
+player.src=selected==="girl"?"assets/girl.png":"assets/boy.png";
+buddy.src=selected==="girl"?"assets/boy.png":"assets/girl.png";
+}
+
+function startGame(){
+if(!selected){alert("請先選擇角色！");return}
+started=true;
+current=0;
+render();
+goSpot(0);
+}
+
+function render(){
+document.getElementById("count").textContent=done.size;
+document.getElementById("badgeCount").textContent=done.size;
+document.getElementById("bar").style.width=(done.size/21*100)+"%";
+document.getElementById("rank").textContent=
+done.size===21?"暖暖傳奇探險家":
+done.size>=15?"資深探險家":
+done.size>=7?"進階探險家":"見習探險家";
+
+let map=document.getElementById("map");
+map.querySelectorAll(".point").forEach(e=>e.remove());
+
+spots.forEach((s,i)=>{
+let b=document.createElement("button");
+b.className="point";
+if(done.has(i))b.classList.add("done");
+if(i===current)b.classList.add("current");
+if(i>done.size&&!done.has(i))b.classList.add("locked");
+b.style.left=s[5]+"%";
+b.style.top=s[6]+"%";
+b.innerHTML="<span>"+(done.has(i)?"🏅":s[4])+"</span>"+s[0];
+b.disabled=i>done.size&&!done.has(i);
+b.onclick=()=>goSpot(i);
+map.appendChild(b);
+});
+renderCollection();
+}
+
+function goSpot(i){
+if(!started){alert("請先開始冒險！");return}
+if(i>done.size&&!done.has(i)){alert("請先完成前面的探索任務！");return}
+current=i;
+let s=spots[i];
+document.getElementById("player").style.left=s[5]+"%";
+document.getElementById("player").style.top=s[6]+"%";
+document.getElementById("buddy").style.left=(s[5]+4)+"%";
+document.getElementById("buddy").style.top=(s[6]+5)+"%";
+document.getElementById("questTitle").textContent="第 "+(i+1)+" 站："+s[0];
+document.getElementById("questText").textContent=s[1]+"｜"+s[2];
+document.getElementById("questGoal").textContent=s[3];
+document.getElementById("notice").textContent=done.has(i)?"這個景點已經探索完成。":"抵達景點後，完成任務即可獲得徽章。";
+document.getElementById("completeBtn").disabled=done.has(i);
+document.getElementById("completeBtn").textContent=done.has(i)?"已完成探索":"完成探索任務";
+render();
+}
+
+function completeTask(){
+if(done.has(current))return;
+done.add(current);
+alert("任務完成！獲得「"+spots[current][0]+"」探索徽章！");
+if(done.size===21){
+render();
+alert("恭喜！你與夥伴找回暖暖的 21 枚探索徽章，成為暖暖傳奇探險家！");
+}else{
+current=done.size;
+}
+render();
+goSpot(current);
+}
+
+function renderCollection(){
+let c=document.getElementById("collection");
+c.innerHTML="";
+spots.forEach((s,i)=>{
+let b=document.createElement("button");
+b.className="spot"+(done.has(i)?" done":"");
+b.innerHTML="<span>"+(done.has(i)?"🏅":s[4])+"</span><div>"+s[0]+"<br><small>"+(done.has(i)?"已探索":"尚未解鎖")+"</small></div>";
+b.onclick=()=>goSpot(i);
+c.appendChild(b);
+});
+}
+
+function resetGame(){
+if(!confirm("確定重新開始，清除全部徽章嗎？"))return;
+done.clear();current=0;started=false;
+document.getElementById("questTitle").textContent="等待出發";
+document.getElementById("questText").textContent="選擇角色並開始冒險。";
+document.getElementById("questGoal").textContent="前往第一個景點";
+document.getElementById("completeBtn").disabled=true;
+render();
+}
+
+function closeDialog(){document.getElementById("storyDialog").close()}
+render();
+</script>
+</body>
+</html>

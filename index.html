@@ -1,571 +1,1381 @@
 
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>暖暖探險尋寶記</title>
 
 <style>
-:root{
-  --green:#86b649;
-  --blue:#2aabd5;
-  --deep:#026493;
-  --cream:#f4f2e7;
-  --gold:#f1c76c;
-  --text:#284650;
+:root {
+  --blue: #026493;
+  --green: #86b649;
+  --sky: #2aabd5;
+  --dark: #173747;
+  --light: #f4faff;
 }
 
-*{box-sizing:border-box}
-
-body{
-  margin:0;height:100vh;overflow:hidden;
-  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
-  color:var(--text);background:var(--cream);
+* {
+  box-sizing: border-box;
 }
 
-button{
-  border:none;padding:12px 20px;border-radius:14px;
-  cursor:pointer;font-weight:bold;color:white;
-  background:var(--deep);transition:.25s;
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: #ffffff;
+  color: var(--dark);
+  overflow-x: hidden;
 }
-button:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.1)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.hidden{display:none!important}
 
-#app{width:100%;height:100vh;position:relative}
-
-#home{
-  position:absolute;inset:0;
-  background:radial-gradient(circle at 15% 20%,#ffffffaa 0 5%,transparent 6%),
-  radial-gradient(circle at 80% 30%,#ffffffaa 0 4%,transparent 5%),
-  linear-gradient(135deg,#d8ebd5,#f9ebca);
-  display:flex;flex-direction:column;align-items:center;
-  justify-content:center;text-align:center;overflow:hidden;
-  z-index:10;padding:20px;
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: .25s;
 }
-#home h1{font-size:clamp(32px,5vw,68px);margin:5px;color:var(--deep);animation:titleFloat 3s infinite}
-#home p{line-height:1.8}
-.homeCharacters{display:flex;align-items:end;justify-content:center;gap:20px;height:38vh;max-height:330px;margin:15px}
-.homeCharacters img{height:100%;max-width:43vw;object-fit:contain;animation:characterFloat 3s infinite ease-in-out}
-.homeCharacters img:nth-child(2){animation-delay:.7s}
-.startBtn{font-size:20px;padding:16px 40px;background:var(--green);color:#24452c;box-shadow:0 7px 0 #638d35;animation:pulse 2s infinite}
 
-dialog{border:0;border-radius:25px;width:min(500px,90vw);padding:25px;text-align:center;background:#fffdf5;box-shadow:0 20px 60px #173b4b55;animation:dialogIn .4s}
-dialog::backdrop{background:#163b4bb5;backdrop-filter:blur(6px)}
-.selectCharacters{display:flex;gap:15px;justify-content:center}
-.selectCharacters button{width:50%;background:#e7efdf;color:var(--deep)}
-.selectCharacters img{width:100%;height:180px;object-fit:contain}
-
-#game{position:absolute;inset:0;display:none;grid-template-columns:170px 1fr;background:var(--cream)}
-#game.active{display:grid}
-.sidebar{background:#dfead7;padding:18px 12px;display:flex;flex-direction:column;gap:12px;border-right:2px solid #cbdcc4}
-.sidebar h3{text-align:center;color:var(--deep)}
-.navBtn{background:#ffffffbb;color:var(--deep);text-align:left}
-.navBtn.active{background:var(--deep);color:white;box-shadow:0 5px 15px #214e5b30}
-.playerInfo{margin-top:auto;text-align:center;background:white;padding:10px;border-radius:15px}
-.playerInfo img{height:90px;width:100%;object-fit:contain}
-
-.mainArea{height:100%;min-width:0;overflow:hidden}
-.page{display:none;height:100%;padding:20px;animation:pageIn .4s}
-.page.active{display:flex;flex-direction:column}
-.pageTitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}
-.pageTitle h2{color:var(--deep);margin:0}
-.stats{display:flex;gap:10px;flex-wrap:wrap}
-.pill{padding:8px 14px;border-radius:30px;background:#e2edd9;font-size:13px;font-weight:bold}
-.progress{height:10px;background:#dce3d7;border-radius:30px;overflow:hidden;margin-bottom:12px}
-.progress div{width:0;height:100%;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .7s}
-
-.mapQuestLayout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px}
-.mapSide{display:flex;flex-direction:column;min-height:0}
-.map{
-  flex:1;min-height:0;position:relative;overflow:hidden;border-radius:22px;
-  border:2px solid #c7ddc0;
-  background:radial-gradient(ellipse at 20% 20%,#b5d3a8 0 17%,transparent 18%),
-  radial-gradient(ellipse at 80% 20%,#b8d6a8 0 20%,transparent 21%),
-  radial-gradient(ellipse at 70% 85%,#a8cea0 0 22%,transparent 23%),
-  linear-gradient(140deg,#cce2c3,#e7efcf,#b9d8b2);
+button:hover {
+  transform: translateY(-3px);
 }
-.map:before{content:"";position:absolute;width:130%;height:85px;left:-15%;top:45%;border-radius:50%;background:#8ec9dc;border:9px solid #d8ebe1;transform:rotate(-18deg)}
-.map:after{content:"";position:absolute;width:130%;height:22px;left:-15%;top:28%;border-radius:50%;background:#f2dfae;border:5px solid #fff8e7;transform:rotate(25deg)}
-.mapLabel{position:absolute;top:10px;left:10px;z-index:10;padding:10px 14px;border-radius:12px;background:#ffffffdd;font-weight:bold}
 
-.point{
-  position:absolute;z-index:5;transform:translate(-50%,-50%);
-  border:2px solid white;background:white;color:var(--deep);
-  border-radius:12px;padding:5px;min-width:58px;max-width:100px;
-  font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;
-  animation:pointFloat 3s infinite ease-in-out;
+.hidden {
+  display: none !important;
 }
-.point span{font-size:20px}
-.point img{width:29px;height:29px;object-fit:contain}
-.point.done{background:#e5f4d6;border-color:var(--green)}
-.point.current{border-color:var(--gold);box-shadow:0 0 0 5px #e8b95c55;animation:currentPulse 1.5s infinite}
-.point:disabled{cursor:not-allowed}
 
-.avatar,.buddy{position:absolute;z-index:8;transform:translate(-50%,-50%);width:65px;height:95px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 6px 4px #28424b40);transition:left .7s ease,top .7s ease}
-.buddy{width:52px;height:78px;z-index:7}
-.mapHint{margin-top:7px;font-size:12px;color:#668080}
+/* ===== 首頁 ===== */
 
-.questBox{
-  min-height:0;border-radius:22px;padding:22px;
-  background:linear-gradient(145deg,#fffdf5,#eaf1df);
-  box-shadow:0 8px 25px #214e5b10;
-  display:flex;flex-direction:column;justify-content:center;
-  overflow:hidden;position:relative;
+#home {
+  min-height: 100vh;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 20px;
+  position: relative;
+  overflow: hidden;
 }
-.questReward{margin-bottom:10px}
-.questReward img{width:90px;height:90px;object-fit:contain;animation:rewardFloat 2s infinite}
-.questBox h2{color:var(--deep)}
-.questBox p{line-height:1.8}
-.goldBtn{background:var(--gold);color:#493b1c;align-self:flex-start}
-.timerBox{background:#dcebd2;padding:14px;border-radius:15px;margin:10px 0;text-align:center}
-.timerText{font-size:27px;font-weight:bold;color:var(--deep)}
-.timerTrack{height:9px;background:#c6d5bc;border-radius:20px;overflow:hidden;margin-top:8px}
-.timerTrack div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--blue));transition:width 1s linear}
-.statusText{font-weight:bold;color:var(--deep);min-height:25px}
-.awardNotice{background:#fff2c9;border-radius:15px;padding:12px;margin-top:10px;display:none}
-.awardNotice.show{display:block;animation:badgePop .5s}
-.awardNotice img{width:65px;height:65px;object-fit:contain;vertical-align:middle}
 
-.collection{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
-.collectItem{border-radius:13px;background:#e5e7dc;color:#53696a;font-size:11px;padding:5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-align:center}
-.collectItem span{font-size:24px}
-.collectItem img{width:48px;height:48px;object-fit:contain}
-.collectItem.done{background:#e1efd3;animation:badgePop .5s}
-.rankCards{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.rankCard{display:flex;align-items:center;gap:10px;background:#fffdf5;border-radius:14px;padding:10px 16px}
-.rankCard img{width:55px;height:55px;object-fit:contain}
-.rankCard.locked{filter:grayscale(1);opacity:.5}
-
-#ending{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:linear-gradient(135deg,#f8e6a8,#e6f2d9);padding:20px}
-#ending.show{display:flex;animation:pageIn 1s}
-#ending h1{color:var(--deep);font-size:clamp(35px,6vw,65px)}
-.treasure{font-size:100px;animation:treasureOpen 1.2s infinite alternate}
-.sparkle{position:fixed;pointer-events:none;z-index:40;animation:sparkleFly 1s forwards}
-
-@keyframes pageIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-@keyframes titleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-@keyframes characterFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-@keyframes pulse{0%,100%{box-shadow:0 7px 0 #638d35}50%{box-shadow:0 7px 0 #638d35,0 0 25px #86b64999}}
-@keyframes pointFloat{0%,100%{margin-top:0}50%{margin-top:-5px}}
-@keyframes currentPulse{0%,100%{box-shadow:0 0 0 4px #e8b95c55}50%{box-shadow:0 0 0 9px #e8b95c22}}
-@keyframes rewardFloat{0%,100%{transform:rotate(-5deg) scale(1)}50%{transform:rotate(5deg) scale(1.1)}}
-@keyframes dialogIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes badgePop{0%{transform:scale(.6)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-@keyframes sparkleFly{0%{opacity:1;transform:translateY(0) scale(.5)}100%{opacity:0;transform:translateY(-100px) scale(2)}}
-@keyframes treasureOpen{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.15) rotate(5deg)}}
-
-@media(max-width:800px){
-  #game{grid-template-columns:60px 1fr}
-  .sidebar{padding:8px 5px}
-  .sidebar h3{font-size:10px}
-  .navBtn{font-size:10px;padding:9px 3px;text-align:center}
-  .playerInfo{padding:3px}
-  .playerInfo img{height:50px}
-  .playerInfo div,.playerInfo b{font-size:9px}
-  .page{padding:10px}
-  .mapQuestLayout{grid-template-columns:minmax(0,1.15fr) minmax(150px,1fr);gap:8px}
-  .questBox{padding:12px}
-  .questBox p{font-size:12px;line-height:1.6}
-  .point{font-size:9px;min-width:45px;max-width:65px;padding:4px}
-  .point span{font-size:17px}
-  .avatar{width:45px;height:65px}
-  .buddy{width:38px;height:55px}
-  .collection{gap:4px}
-  .collectItem{font-size:8px;padding:2px}
-  .collectItem span{font-size:17px}
-  .collectItem img{width:25px;height:25px}
+.home-dots {
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2aabd520 0%, #2aabd500 70%);
+  animation: float 6s ease-in-out infinite;
 }
-@media(max-width:520px){
-  .mapQuestLayout{grid-template-columns:1fr 1fr}
-  .questBox{padding:8px}
-  .questBox h2{font-size:16px}
-  .questBox h3{font-size:13px}
-  .questBox p{font-size:10px}
-  .questReward img{width:45px;height:45px}
-  .questBox button{font-size:10px;padding:8px}
-  .pageTitle h2{font-size:16px}
-  .pill{font-size:10px;padding:5px 8px}
-  .timerText{font-size:20px}
-  .collection{grid-template-columns:repeat(7,1fr)}
+
+.dot-left {
+  left: -70px;
+  top: 10%;
+}
+
+.dot-right {
+  right: -70px;
+  bottom: 10%;
+  background: radial-gradient(circle, #86b64925 0%, #86b64900 70%);
+}
+
+.home-layout {
+  width: min(1250px, 100%);
+  display: grid;
+  grid-template-columns: 1fr minmax(300px, 450px) 1fr;
+  align-items: center;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
+}
+
+.home-character {
+  width: 100%;
+  max-width: 330px;
+  height: 480px;
+  object-fit: contain;
+  animation: characterFloat 4s ease-in-out infinite;
+}
+
+.home-character.right {
+  animation-delay: -2s;
+}
+
+.home-center {
+  text-align: center;
+}
+
+.logo-mark {
+  width: 85px;
+  height: 85px;
+  background: linear-gradient(135deg, var(--blue), var(--sky));
+  border-radius: 27px;
+  margin: 0 auto 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 40px;
+  box-shadow: 0 15px 35px #02649330;
+  transform: rotate(-8deg);
+}
+
+.home-center h1 {
+  font-size: clamp(32px, 5vw, 55px);
+  color: var(--blue);
+  margin: 0;
+  letter-spacing: 3px;
+}
+
+.home-center h2 {
+  font-size: 18px;
+  color: #6d8795;
+  font-weight: 400;
+  margin: 14px 0 25px;
+}
+
+.home-description {
+  line-height: 2;
+  color: #67818e;
+  font-size: 15px;
+}
+
+.start-btn {
+  margin-top: 28px;
+  padding: 17px 40px;
+  border-radius: 50px;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  background: linear-gradient(120deg, var(--blue), var(--sky));
+  box-shadow: 0 12px 25px #02649330;
+}
+
+.start-btn:hover {
+  box-shadow: 0 18px 35px #02649345;
+}
+
+.select-tip {
+  margin-top: 15px;
+  color: #94aab5;
+  font-size: 13px;
+}
+
+/* ===== 選擇角色 ===== */
+
+#characterSelect {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #ffffffed;
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.select-panel {
+  width: min(800px, 100%);
+  background: white;
+  border: 1px solid #e7f0f5;
+  border-radius: 28px;
+  box-shadow: 0 25px 80px #123b5018;
+  padding: 35px;
+  text-align: center;
+}
+
+.select-panel h2 {
+  color: var(--blue);
+  margin-top: 0;
+}
+
+.character-options {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.character-option {
+  width: 230px;
+  padding: 15px;
+  border: 2px solid #e5edf2;
+  border-radius: 22px;
+  background: white;
+}
+
+.character-option.selected {
+  border-color: var(--sky);
+  background: #f0fbff;
+  box-shadow: 0 10px 30px #2aabd520;
+}
+
+.character-option img {
+  height: 250px;
+  width: 100%;
+  object-fit: contain;
+}
+
+.character-option h3 {
+  color: var(--blue);
+}
+
+.confirm-btn {
+  margin-top: 25px;
+  background: var(--blue);
+  color: white;
+  border-radius: 30px;
+  padding: 14px 35px;
+}
+
+/* ===== 遊戲主畫面 ===== */
+
+#game {
+  min-height: 100vh;
+  padding: 20px;
+  background: #f8fcff;
+}
+
+.topbar {
+  max-width: 1450px;
+  margin: 0 auto 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.game-logo {
+  color: var(--blue);
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.small-btn {
+  border-radius: 30px;
+  background: white;
+  border: 1px solid #dceaf1;
+  padding: 10px 18px;
+  color: var(--blue);
+}
+
+.game-layout {
+  max-width: 1450px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, .85fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #e4eef3;
+  border-radius: 24px;
+  box-shadow: 0 8px 30px #1b49600a;
+  padding: 22px;
+}
+
+.panel h2 {
+  color: var(--blue);
+  margin-top: 0;
+}
+
+/* 地圖 */
+
+.map-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.map-subtitle {
+  color: #8298a4;
+  font-size: 14px;
+  margin-top: -8px;
+  margin-bottom: 20px;
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.spot {
+  position: relative;
+  min-height: 130px;
+  padding: 15px 10px;
+  border-radius: 18px;
+  border: 1px solid #dceaf1;
+  background: linear-gradient(145deg, #ffffff, #f4faff);
+  text-align: center;
+  color: var(--dark);
+  overflow: hidden;
+}
+
+.spot::before {
+  content: "";
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  background: #2aabd510;
+  border-radius: 50%;
+  right: -20px;
+  top: -20px;
+}
+
+.spot:hover {
+  border-color: var(--sky);
+  background: #f0fbff;
+  box-shadow: 0 8px 20px #2aabd515;
+}
+
+.spot.visited {
+  background: #f3faeb;
+  border-color: #a9cd7d;
+}
+
+.spot.collected {
+  background: #eaf6ff;
+  border-color: #74b9dc;
+}
+
+.spot-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.spot-name {
+  font-weight: 800;
+  font-size: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.spot-status {
+  font-size: 12px;
+  color: #86a0ad;
+  margin-top: 8px;
+}
+
+.spot.visited .spot-status {
+  color: #679438;
+}
+
+.spot.collected .spot-status {
+  color: var(--blue);
+}
+
+/* 任務面板 */
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.player-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #f4faff;
+  border-radius: 18px;
+  padding: 12px;
+}
+
+.player-box img {
+  width: 90px;
+  height: 110px;
+  object-fit: contain;
+}
+
+.player-info h3 {
+  color: var(--blue);
+  margin: 0 0 8px;
+}
+
+.player-info p {
+  font-size: 13px;
+  color: #78909d;
+  margin: 0;
+}
+
+.timer {
+  font-size: 42px;
+  font-weight: 900;
+  color: var(--blue);
+  text-align: center;
+  letter-spacing: 3px;
+}
+
+.timer.warning {
+  color: #e68b35;
+  animation: pulse .7s infinite alternate;
+}
+
+.progress-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 20px;
+  background: #eaf2f6;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--sky));
+  border-radius: 20px;
+  transition: width .4s;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  color: #8199a6;
+  font-size: 13px;
+}
+
+.quest-box {
+  background: #f7fbfd;
+  border-radius: 18px;
+  padding: 15px;
+  line-height: 1.8;
+  font-size: 14px;
+}
+
+.quest-box strong {
+  color: var(--blue);
+}
+
+.claim-btn {
+  width: 100%;
+  padding: 16px;
+  color: white;
+  background: linear-gradient(120deg, var(--green), #a5ca69);
+  border-radius: 16px;
+  font-size: 18px;
+  font-weight: 900;
+  animation: pulse 1s infinite alternate;
+}
+
+.claim-btn:disabled {
+  background: #b9c8d0;
+  animation: none;
+  cursor: not-allowed;
+}
+
+.badge-area {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+}
+
+.badge-slot {
+  aspect-ratio: 1;
+  background: #f3f8fb;
+  border: 1px dashed #d2e1e9;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 22px;
+  color: #bdcbd3;
+}
+
+.badge-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 5px;
+}
+
+.badge-slot.earned {
+  background: #f3faeb;
+  border: 1px solid #b9d594;
+  animation: badgePop .5s;
+}
+
+.award-progress {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.award-mini {
+  flex: 1;
+  border-radius: 13px;
+  padding: 12px;
+  background: #f5faff;
+  text-align: center;
+  font-size: 12px;
+  color: #76909e;
+}
+
+.award-mini strong {
+  display: block;
+  font-size: 20px;
+  color: var(--blue);
+  margin-top: 5px;
+}
+
+/* ===== 景點介紹 ===== */
+
+#spotModal,
+#congratsModal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #12374788;
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  background: white;
+  width: min(600px, 100%);
+  border-radius: 28px;
+  padding: 30px;
+  box-shadow: 0 25px 80px #0002;
+  animation: modalIn .4s;
+}
+
+.modal-card h2 {
+  color: var(--blue);
+}
+
+.modal-card p {
+  line-height: 1.9;
+  color: #6d8795;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 14px;
+  border-radius: 30px;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+}
+
+.secondary {
+  background: #eef6fa;
+  color: var(--blue);
+}
+
+/* ===== 恭喜畫面 ===== */
+
+#congratsModal {
+  background: #ffffffed;
+  backdrop-filter: blur(15px);
+  z-index: 100;
+}
+
+.congrats-card {
+  position: relative;
+  width: min(900px, 100%);
+  border-radius: 30px;
+  padding: 35px;
+  background: white;
+  border: 1px solid #e0eef5;
+  box-shadow: 0 30px 100px #02649320;
+  overflow: hidden;
+  animation: modalIn .5s;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti span {
+  position: absolute;
+  width: 9px;
+  height: 15px;
+  background: var(--sky);
+  animation: confettiFall 3s linear infinite;
+  opacity: .7;
+}
+
+.congrats-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+
+.congrats-text {
+  text-align: center;
+}
+
+.congrats-text .star {
+  font-size: 48px;
+  animation: starSpin 5s linear infinite;
+}
+
+.congrats-text h2 {
+  font-size: 35px;
+  color: var(--blue);
+  margin: 10px 0;
+}
+
+.congrats-text h3 {
+  font-size: 22px;
+  color: var(--green);
+}
+
+.congrats-text p {
+  color: #7d94a1;
+  line-height: 1.8;
+}
+
+.award-image {
+  width: 100%;
+  height: 320px;
+  object-fit: contain;
+  animation: characterFloat 4s ease-in-out infinite;
+}
+
+.close-congrats {
+  display: block;
+  margin: 25px auto 0;
+  background: linear-gradient(120deg, var(--blue), var(--sky));
+  color: white;
+  border-radius: 30px;
+  padding: 15px 40px;
+}
+
+/* 動畫 */
+
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-25px); }
+}
+
+@keyframes characterFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.025); }
+}
+
+@keyframes badgePop {
+  0% { transform: scale(.5) rotate(-20deg); }
+  70% { transform: scale(1.15) rotate(8deg); }
+  100% { transform: scale(1); }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(25px) scale(.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes starSpin {
+  0% { transform: rotate(0); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-100px) rotate(0); }
+  100% { transform: translateY(700px) rotate(360deg); }
+}
+
+/* 手機版 */
+
+@media (max-width: 900px) {
+  .home-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-center {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+
+  .home-character {
+    height: 280px;
+  }
+
+  .game-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  #home {
+    padding: 20px 10px;
+  }
+
+  .home-layout {
+    gap: 5px;
+  }
+
+  .home-character {
+    height: 190px;
+  }
+
+  .home-center h1 {
+    font-size: 29px;
+  }
+
+  .home-center h2 {
+    font-size: 14px;
+  }
+
+  .home-description {
+    font-size: 13px;
+  }
+
+  .panel {
+    padding: 15px;
+  }
+
+  .spot {
+    min-height: 110px;
+  }
+
+  .spot-name {
+    font-size: 12px;
+  }
+
+  .congrats-content {
+    grid-template-columns: 1fr;
+  }
+
+  .award-image {
+    height: 210px;
+    grid-row: 1;
+  }
+
+  .congrats-card {
+    padding: 20px;
+  }
+
+  .congrats-text h2 {
+    font-size: 28px;
+  }
 }
 </style>
 </head>
 
 <body>
-<div id="app">
 
+<!-- 首頁 -->
 <section id="home">
-  <h1>暖暖探險尋寶記</h1>
-  <h3>21 個景點・21 枚探索徽章</h3>
-  <p>暖暖藏著一份由地方故事組成的神秘寶藏。<br>選擇你的探險家，和夥伴一起踏上旅程吧！</p>
-  <div class="homeCharacters">
-    <img src="assets/girl.png" alt="女主角">
-    <img src="assets/boy.png" alt="男主角">
-  </div>
-  <button class="startBtn" onclick="showChoose()">開始冒險 ✨</button>
-</section>
+  <div class="home-dots dot-left"></div>
+  <div class="home-dots dot-right"></div>
 
-<div id="game">
-<aside class="sidebar">
-  <h3>探險選單</h3>
-  <button class="navBtn active" onclick="switchPage('mapPage',this)">🗺️ 地圖與任務</button>
-  <button class="navBtn" onclick="switchPage('bookPage',this)">📖 探索圖鑑</button>
-  <button class="navBtn" onclick="backHome()">🏠 返回首頁</button>
-  <div class="playerInfo">
-    <img id="sidePlayer" src="assets/girl.png">
-    <div>探險角色</div>
-    <b id="sideName">女孩</b>
-    <div id="sideRank">見習探險家</div>
-  </div>
-</aside>
+  <div class="home-layout">
+    <img class="home-character"
+         src="assets/girl.png"
+         alt="女孩探險角色"
+         onerror="this.style.visibility='hidden'">
 
-<div class="mainArea">
-<section class="page active" id="mapPage">
-  <div class="pageTitle">
-    <h2>暖暖探險地圖</h2>
-    <div class="stats">
-      <span class="pill">探索 <b id="count">0</b>/21</span>
-      <span class="pill">徽章 <b id="badges">0</b></span>
-      <span class="pill" id="rankPill">見習探險家</span>
-    </div>
-  </div>
-  <div class="progress"><div id="bar"></div></div>
-  <div class="mapQuestLayout">
-    <div class="mapSide">
-      <div class="map" id="map">
-        <div class="mapLabel">📍 暖暖探索地圖｜自由選擇景點</div>
-        <img class="avatar" id="avatar" src="assets/girl.png" style="left:20%;top:20%">
-        <img class="buddy" id="buddy" src="assets/boy.png" style="left:24%;top:25%">
-      </div>
-      <div class="mapHint">點擊任意景點開始探索・完成後收集專屬徽章</div>
-    </div>
+    <div class="home-center">
+      <div class="logo-mark">✦</div>
+      <h1>暖暖探險尋寶記</h1>
+      <h2>Nuannuan Adventure</h2>
 
-    <div class="questBox">
-      <div class="questReward"><img id="rewardImg" src="assets/badge-01.png" alt="景點徽章"></div>
-      <h2 id="questTitle">等待出發</h2>
-      <p id="questText">請從地圖選擇一個景點開始探索。</p>
-      <h3>任務目標</h3>
-      <p id="questGoal">抵達景點並完成探索。</p>
+      <p class="home-description">
+        帶上好奇心，踏上暖暖的探險旅程。<br>
+        探索 21 個特色景點，尋找屬於你的寶藏！
+      </p>
 
-      <div class="timerBox">
-        <div id="statusText" class="statusText">請選擇景點開始探索</div>
-        <div id="timerText" class="timerText">00:30</div>
-        <div class="timerTrack"><div id="timerBar"></div></div>
-      </div>
-
-      <button class="goldBtn" id="finishBtn" onclick="finishTask()" disabled>
-        探索中，請稍候
+      <button class="start-btn" onclick="openCharacterSelect()">
+        開始冒險　→
       </button>
 
-      <div class="awardNotice" id="awardNotice"></div>
+      <div class="select-tip">選擇角色，準備出發！</div>
+    </div>
+
+    <img class="home-character right"
+         src="assets/boy.png"
+         alt="男孩探險角色"
+         onerror="this.style.visibility='hidden'">
+  </div>
+</section>
+
+<!-- 角色選擇 -->
+<section id="characterSelect" class="hidden">
+  <div class="select-panel">
+    <h2>選擇你的探險角色</h2>
+    <p>另一位角色會成為你的探險夥伴！</p>
+
+    <div class="character-options">
+      <button class="character-option selected" id="girlOption"
+              onclick="chooseCharacter('girl')">
+        <img src="assets/girl.png" alt="女孩">
+        <h3>女孩探險家</h3>
+        <p>勇敢又充滿好奇心</p>
+      </button>
+
+      <button class="character-option" id="boyOption"
+              onclick="chooseCharacter('boy')">
+        <img src="assets/boy.png" alt="男孩">
+        <h3>男孩探險家</h3>
+        <p>熱情又喜歡冒險</p>
+      </button>
+    </div>
+
+    <button class="confirm-btn" onclick="confirmCharacter()">
+      確認角色，開始冒險
+    </button>
+  </div>
+</section>
+
+<!-- 遊戲 -->
+<section id="game" class="hidden">
+  <div class="topbar">
+    <div class="game-logo">✦ 暖暖探險尋寶記</div>
+    <div class="top-actions">
+      <button class="small-btn" onclick="showHome()">返回首頁</button>
+      <button class="small-btn" onclick="resetGame()">重新冒險</button>
+    </div>
+  </div>
+
+  <div class="game-layout">
+
+    <!-- 地圖 -->
+    <div class="panel map-panel">
+      <h2>探索暖暖地圖</h2>
+      <p class="map-subtitle">點擊景點，探索暖暖的故事並收集徽章。</p>
+
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <!-- 任務與徽章 -->
+    <div class="side-panel">
+
+      <div class="panel">
+        <h2>探險任務</h2>
+
+        <div class="player-box">
+          <img id="playerImage" src="assets/girl.png" alt="玩家角色">
+          <div class="player-info">
+            <h3 id="playerName">女孩探險家</h3>
+            <p>你的夥伴：<span id="partnerName">男孩探險家</span></p>
+            <p>一起尋找暖暖的寶藏！</p>
+          </div>
+        </div>
+
+        <div class="timer" id="timer">30</div>
+        <p style="text-align:center;color:#849aa6;font-size:13px">
+          探險倒數計時（秒）
+        </p>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="timeProgress"></div>
+        </div>
+
+        <div class="progress-text">
+          <span>已探索</span>
+          <span id="visitedText">0 / 21</span>
+        </div>
+
+        <div class="quest-box">
+          <strong>今日任務</strong><br>
+          探索暖暖的 21 個景點，收集每個地點的專屬徽章。<br>
+          完成 9 個景點可獲得「探險家」稱號。<br>
+          完成 21 個景點可獲得「探險達人」稱號。
+        </div>
+
+        <button id="claimBtn" class="claim-btn" disabled onclick="claimBadges()">
+          等待倒數結束
+        </button>
+
+        <p id="claimHint" style="text-align:center;color:#8298a4;font-size:12px">
+          30 秒後即可領取已探索景點的徽章
+        </p>
+      </div>
+
+      <div class="panel">
+        <h2>我的徽章收藏</h2>
+        <div class="badge-area" id="badgeArea"></div>
+
+        <div class="award-progress">
+          <div class="award-mini">
+            探險家
+            <strong id="majorCount">0 / 9</strong>
+          </div>
+          <div class="award-mini">
+            探險達人
+            <strong id="allCount">0 / 21</strong>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
 
-<section class="page" id="bookPage">
-  <div class="pageTitle">
-    <h2>暖暖探索圖鑑</h2>
-    <span class="pill" id="rank">見習探險家</span>
-  </div>
-
-  <div class="rankCards">
-    <div class="rankCard" id="explorerCard">
-      <img src="assets/award-explorer.png" alt="探險家稱號">
-      <div><b>探險家</b><br><small>完成九大景點</small><br><span id="majorProgress">0 / 9</span></div>
-    </div>
-    <div class="rankCard" id="masterCard">
-      <img src="assets/award-master.png" alt="探險達人稱號">
-      <div><b>探險達人</b><br><small>完成全部 21 個景點</small><br><span id="allProgress">0 / 21</span></div>
+<!-- 景點介紹視窗 -->
+<div id="spotModal" class="hidden">
+  <div class="modal-card">
+    <h2 id="spotTitle">景點名稱</h2>
+    <p id="spotDescription">景點介紹</p>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeSpotModal()">稍後探索</button>
+      <button class="primary" onclick="markVisited()">完成探索</button>
     </div>
   </div>
-
-  <p>收集每個景點的專屬徽章，解鎖你的探險稱號。</p>
-  <div class="progress"><div id="bookBar"></div></div>
-  <div class="collection" id="collection"></div>
-</section>
-</div>
 </div>
 
-<div id="ending">
-  <div class="treasure">💎</div>
-  <h1>暖暖寶藏已解鎖！</h1>
-  <img src="assets/award-master.png" style="width:130px;height:130px;object-fit:contain" alt="探險達人">
-  <h2>恭喜成為探險達人！</h2>
-  <p>你和夥伴完成了 21 個景點的探索。<br>暖暖最珍貴的寶藏，就是每一個地方的故事。</p>
-  <button onclick="backHome()">返回首頁</button>
-</div>
-</div>
+<!-- 恭喜畫面 -->
+<div id="congratsModal" class="hidden">
+  <div class="congrats-card">
+    <div class="confetti" id="confetti"></div>
 
-<dialog id="chooseDialog">
-  <h2>選擇你的探險家</h2>
-  <p>另一位角色會作為夥伴一路同行。</p>
-  <div class="selectCharacters">
-    <button onclick="chooseCharacter('girl')"><img src="assets/girl.png" alt="女孩"><br>操作女孩</button>
-    <button onclick="chooseCharacter('boy')"><img src="assets/boy.png" alt="男孩"><br>操作男孩</button>
+    <div class="congrats-content">
+      <div class="congrats-text">
+        <div class="star">✦</div>
+        <h2 id="congratsTitle">恭喜完成冒險！</h2>
+        <h3 id="congratsSubtitle">獲得探險家徽章</h3>
+        <p id="congratsDescription">
+          你成功探索暖暖，成為勇敢的探險家！
+        </p>
+        <button class="close-congrats" onclick="closeCongrats()">
+          繼續冒險
+        </button>
+      </div>
+
+      <img id="awardImage" class="award-image"
+           src="assets/award-explorer.png"
+           alt="探險獎勵圖片">
+    </div>
   </div>
-</dialog>
+</div>
 
 <script>
+/* ===== 景點資料 ===== */
+
 const spots = [
-["暖暖車站","鐵道記憶","從車站出發，認識鐵道如何串起暖暖的生活與旅行。","尋找車站中最有特色的地方。","🚉",20,20],
-["安德宮","信仰文化","觀察廟宇建築與裝飾，尋找地方信仰的線索。","發現廟宇中最有特色的裝飾。","⛩️",38,15],
-["金山街口壁畫","街區藝術","街角壁畫讓道路成為故事展場。","找出壁畫中最醒目的圖案。","🎨",55,20],
-["基隆河壺穴","自然地景","河水長時間沖刷岩石，形成特殊的自然地形。","觀察河流與岩石的形狀。","🪨",72,18],
-["雙生土地公廟","地方信仰","兩座土地公廟呈現地方居民的信仰記憶。","發現這個地點與生活的連結。","🏮",85,35],
-["百年幫浦間","產業記憶","老建築與設備記錄過去生活的痕跡。","尋找代表過去生活的物件。","⚙️",72,52],
-["卸煤櫃遺址","運輸歷史","遺址留下過去運輸與產業活動的線索。","找出與運輸有關的線索。","🏗️",55,60],
-["親水公園","水岸休憩","親水空間讓人靠近水域，欣賞自然。","找到適合觀察自然的角落。","🌿",38,72],
-["過港路郵局","日常生活","郵局連結人與人之間的訊息。","想一想信件如何連結遠方。","📮",20,60],
-["龜潭","自然探索","從水域與周邊環境觀察暖暖景色。","找出水域環境的一個特色。","🐢",15,42],
-["珍味香","地方美食","地方店家承載著熟悉的味道與生活記憶。","選出想帶回家的地方味道。","🥮",28,48],
-["金山寺","寺院文化","寺院與周邊環境展現地方信仰。","觀察建築與自然的關係。","🏯",42,42],
-["金山街古井","生活史跡","古井讓人想起過去居民取水的方式。","思考以前的人如何取得用水。","🪣",55,45],
-["福興宮","地方信仰","宮廟是祈福、交流與保存傳統的場所。","找出代表信仰文化的細節。","🏮",66,38],
-["暖壽山","山林景觀","山林帶來不同視野，是探索自然的好地方。","想像從高處觀察暖暖。","⛰️",82,28],
-["自來水公司","水資源","水資源設施與日常生活密切相關。","想出一個節約用水的方法。","💧",88,55],
-["暖暖運動公園","休閒生活","公園提供運動與休憩空間。","發現公園裡可以進行的活動。","🏞️",75,72],
-["景點壁畫","街區藝術","壁畫呈現地方特色與街區故事。","找出畫面中的地方特色。","🖌️",60,82],
-["暖東苗園","植物生態","植物讓人認識生長、照顧與環境。","觀察一種植物的葉片。","🌱",44,86],
-["西勢水庫","水域景觀","水庫展現水資源、地景與生態的連結。","思考水庫對生活的幫助。","🌊",28,82],
-["暖暖希望森林","森林探索","森林藏著許多值得發現的小細節。","找到森林裡值得留意的景物。","🌳",15,75]
+  { name: "暖暖車站", major: true, description: "暖暖車站是暖暖地區重要的交通與生活記憶，從車站出發，可以開始認識這片充滿故事的地方。" },
+  { name: "安德宮", major: true, description: "安德宮是暖暖在地信仰與居民生活的一部分，可以從廟宇認識地方的文化與歷史。" },
+  { name: "金山街口壁畫", major: true, description: "街口壁畫為地方增添色彩，也讓旅人從畫面中感受暖暖的特色與生活風景。" },
+  { name: "基隆河壺穴", major: true, description: "基隆河壺穴是河流長期侵蝕岩石形成的自然地景，可以觀察水流與地形的變化。" },
+  { name: "雙生土地公廟", major: true, description: "雙生土地公廟具有地方信仰特色，展現居民對土地、生活與平安的祈願。" },
+  { name: "百年幫浦間", major: true, description: "百年幫浦間保留了過去與水利相關的歷史痕跡，是認識地方生活與設施發展的窗口。" },
+  { name: "卸煤櫃遺址", major: true, description: "卸煤櫃遺址留下了產業與運輸發展的印記，讓人了解暖暖曾經的工作與交通樣貌。" },
+  { name: "親水公園", major: true, description: "親水公園提供親近自然與水域的空間，適合觀察環境、河流與周遭生態。" },
+  { name: "過港路郵局", major: true, description: "郵局與地方日常生活息息相關，也能從郵政服務的發展了解社區的生活變遷。" },
+  { name: "龜潭", description: "龜潭是暖暖地區值得探索的自然景點，可以觀察周遭環境與地形特色。" },
+  { name: "珍味香", description: "珍味香是地方特色店家之一，探索時可以認識暖暖的在地飲食與生活文化。" },
+  { name: "金山寺", description: "金山寺是地方文化與信仰景點，透過探索可以了解寺廟與周邊環境的特色。" },
+  { name: "金山街古井", description: "古井留下早期生活用水的記憶，讓人了解過去居民如何利用水資源。" },
+  { name: "福興宮", description: "福興宮是暖暖地方信仰的重要場域，可以認識廟宇文化與社區生活。" },
+  { name: "暖壽山", description: "暖壽山具有自然環境與地景特色，是感受暖暖山林景觀的探索地點。" },
+  { name: "自來水公司", description: "自來水設施與居民生活密切相關，可以認識水資源管理與公共服務的重要性。" },
+  { name: "暖暖運動公園", description: "暖暖運動公園是居民休閒活動的場所，也能觀察地方公共空間如何服務社區。" },
+  { name: "景點壁畫", description: "景點壁畫以圖像呈現地方特色，讓街道成為認識暖暖文化與故事的展示空間。" },
+  { name: "暖東苗園", description: "暖東苗園與植物、綠化及自然環境有關，可以探索植物生長與生態特色。" },
+  { name: "西勢水庫", description: "西勢水庫是水資源相關景點，可以認識水庫的功能、周遭環境與水資源的重要性。" },
+  { name: "暖暖希望森林", description: "暖暖希望森林是一處自然探索空間，適合感受森林環境與地方生態特色。" }
 ];
 
-const MAJOR_COUNT = 9;
-const EXPLORE_SECONDS = 30;
+/* ===== 遊戲狀態 ===== */
 
-let selected = "girl";
-let current = -1;
-let done = new Set();
-let started = false;
-let timer = null;
-let remaining = EXPLORE_SECONDS;
-let timerSpot = -1;
+let selectedCharacter = "girl";
+let currentSpot = null;
+let timer = 30;
+let timerInterval = null;
+let timerEnded = false;
+let claimed = false;
 
-function badgePath(i){
-  return "assets/badge-" + String(i+1).padStart(2,"0") + ".png";
+let visited = new Set();
+let collected = new Set();
+
+let explorerAwardShown = false;
+let masterAwardShown = false;
+
+const majorSpotNames = [
+  "暖暖車站",
+  "安德宮",
+  "金山街口壁畫",
+  "基隆河壺穴",
+  "雙生土地公廟",
+  "百年幫浦間",
+  "卸煤櫃遺址",
+  "親水公園",
+  "過港路郵局"
+];
+
+/* ===== 角色 ===== */
+
+function openCharacterSelect() {
+  document.getElementById("characterSelect").classList.remove("hidden");
 }
 
-function showChoose(){
-  document.getElementById("chooseDialog").showModal();
+function chooseCharacter(character) {
+  selectedCharacter = character;
+
+  document.getElementById("girlOption").classList.toggle("selected", character === "girl");
+  document.getElementById("boyOption").classList.toggle("selected", character === "boy");
 }
 
-function chooseCharacter(type){
-  selected = type;
-  started = true;
-  document.getElementById("chooseDialog").close();
+function confirmCharacter() {
+  const playerImage = selectedCharacter === "girl" ? "assets/girl.png" : "assets/boy.png";
+  const partnerImage = selectedCharacter === "girl" ? "assets/boy.png" : "assets/girl.png";
+
+  document.getElementById("playerImage").src = playerImage;
+  document.getElementById("playerName").textContent =
+    selectedCharacter === "girl" ? "女孩探險家" : "男孩探險家";
+
+  document.getElementById("partnerName").textContent =
+    selectedCharacter === "girl" ? "男孩探險家" : "女孩探險家";
+
+  document.getElementById("characterSelect").classList.add("hidden");
   document.getElementById("home").classList.add("hidden");
-  document.getElementById("game").classList.add("active");
-  document.getElementById("sideName").textContent = type==="girl"?"女孩":"男孩";
-  updateCharacters();
-  render();
-  goSpot(0);
+  document.getElementById("game").classList.remove("hidden");
+
+  buildMap();
+  buildBadges();
+  updateProgress();
+  startTimer();
 }
 
-function updateCharacters(){
-  const player = selected==="girl"?"assets/girl.png":"assets/boy.png";
-  const buddy = selected==="girl"?"assets/boy.png":"assets/girl.png";
-  document.getElementById("avatar").src = player;
-  document.getElementById("buddy").src = buddy;
-  document.getElementById("sidePlayer").src = player;
-}
+/* ===== 建立地圖 ===== */
 
-function switchPage(id,btn){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".navBtn").forEach(b=>b.classList.remove("active"));
-  if(btn)btn.classList.add("active");
-}
+function buildMap() {
+  const grid = document.getElementById("mapGrid");
+  grid.innerHTML = "";
 
-function majorDone(){
-  let count = 0;
-  for(let i=0;i<MAJOR_COUNT;i++){
-    if(done.has(i))count++;
-  }
-  return count;
-}
+  spots.forEach((spot, index) => {
+    const button = document.createElement("button");
+    button.className = "spot";
+    button.id = "spot-" + index;
 
-function rankName(){
-  if(done.size===21)return "探險達人";
-  if(majorDone()===9)return "探險家";
-  return "見習探險家";
-}
+    button.innerHTML = `
+      <div class="spot-number">${String(index + 1).padStart(2, "0")}</div>
+      <div class="spot-name">${spot.name}</div>
+      <div class="spot-status">尚未探索</div>
+    `;
 
-function render(){
-  document.getElementById("count").textContent = done.size;
-  document.getElementById("badges").textContent = done.size;
-  document.getElementById("bar").style.width = done.size/21*100+"%";
-  document.getElementById("bookBar").style.width = done.size/21*100+"%";
-
-  const rank = rankName();
-  document.getElementById("rank").textContent = rank;
-  document.getElementById("rankPill").textContent = rank;
-  document.getElementById("sideRank").textContent = rank;
-
-  document.getElementById("majorProgress").textContent = majorDone()+" / 9";
-  document.getElementById("allProgress").textContent = done.size+" / 21";
-
-  document.getElementById("explorerCard").classList.toggle("locked",majorDone()<9);
-  document.getElementById("masterCard").classList.toggle("locked",done.size<21);
-
-  const map = document.getElementById("map");
-  map.querySelectorAll(".point").forEach(e=>e.remove());
-
-  spots.forEach((s,i)=>{
-    const b = document.createElement("button");
-    b.className = "point";
-    if(done.has(i))b.classList.add("done");
-    if(i===current)b.classList.add("current");
-    b.style.left = s[5]+"%";
-    b.style.top = s[6]+"%";
-
-    b.innerHTML = done.has(i)
-      ? '<img src="'+badgePath(i)+'" alt="徽章">'+s[0]
-      : '<span>'+s[4]+'</span>'+s[0];
-
-    b.onclick = ()=>goSpot(i);
-    map.appendChild(b);
+    button.onclick = () => openSpot(index);
+    grid.appendChild(button);
   });
 
-  const collection = document.getElementById("collection");
-  collection.innerHTML = "";
+  updateMap();
+}
 
-  spots.forEach((s,i)=>{
-    const item = document.createElement("div");
-    item.className = "collectItem"+(done.has(i)?" done":"");
-    item.innerHTML = done.has(i)
-      ? '<img src="'+badgePath(i)+'" alt="徽章">'+s[0]
-      : '<span>🔒</span>'+s[0];
-    collection.appendChild(item);
+/* ===== 景點探索 ===== */
+
+function openSpot(index) {
+  currentSpot = index;
+
+  document.getElementById("spotTitle").textContent = spots[index].name;
+
+  document.getElementById("spotDescription").textContent =
+    spots[index].description;
+
+  document.getElementById("spotModal").classList.remove("hidden");
+}
+
+function closeSpotModal() {
+  document.getElementById("spotModal").classList.add("hidden");
+}
+
+function markVisited() {
+  if (currentSpot === null) return;
+
+  visited.add(currentSpot);
+
+  closeSpotModal();
+  updateMap();
+  updateProgress();
+
+  if (timerEnded) {
+    updateClaimButton();
+  }
+}
+
+/* ===== 倒數計時 ===== */
+
+function startTimer() {
+  clearInterval(timerInterval);
+
+  timer = 30;
+  timerEnded = false;
+  claimed = false;
+
+  document.getElementById("timer").textContent = timer;
+  document.getElementById("claimBtn").disabled = true;
+  document.getElementById("claimBtn").textContent = "等待倒數結束";
+  document.getElementById("claimHint").textContent = "30 秒後即可領取已探索景點的徽章";
+
+  updateTimeProgress();
+
+  timerInterval = setInterval(() => {
+    timer--;
+
+    document.getElementById("timer").textContent = timer;
+    updateTimeProgress();
+
+    if (timer <= 10) {
+      document.getElementById("timer").classList.add("warning");
+    }
+
+    if (timer <= 0) {
+      clearInterval(timerInterval);
+      timerEnded = true;
+
+      document.getElementById("timer").textContent = "00";
+      document.getElementById("timer").classList.remove("warning");
+
+      updateClaimButton();
+    }
+  }, 1000);
+}
+
+function updateTimeProgress() {
+  const percent = ((30 - timer) / 30) * 100;
+  document.getElementById("timeProgress").style.width = percent + "%";
+}
+
+function updateClaimButton() {
+  const btn = document.getElementById("claimBtn");
+
+  if (!timerEnded) {
+    btn.disabled = true;
+    btn.textContent = "等待倒數結束";
+    return;
+  }
+
+  if (claimed) {
+    btn.disabled = true;
+    btn.textContent = "本次徽章已領取";
+    return;
+  }
+
+  btn.disabled = false;
+  btn.textContent = "🎁 領取徽章";
+  document.getElementById("claimHint").textContent =
+    "倒數結束！領取本次探索的景點徽章";
+}
+
+/* ===== 領取徽章 ===== */
+
+function claimBadges() {
+  if (!timerEnded || claimed) return;
+
+  claimed = true;
+
+  visited.forEach(index => {
+    collected.add(index);
+  });
+
+  buildBadges();
+  updateMap();
+  updateProgress();
+  updateClaimButton();
+
+  checkAwards();
+}
+
+/* ===== 徽章收藏 ===== */
+
+function buildBadges() {
+  const area = document.getElementById("badgeArea");
+  area.innerHTML = "";
+
+  spots.forEach((spot, index) => {
+    const slot = document.createElement("div");
+    slot.className = "badge-slot";
+
+    if (collected.has(index)) {
+      slot.classList.add("earned");
+
+      const img = document.createElement("img");
+      img.src = `assets/badge-${String(index + 1).padStart(2, "0")}.png`;
+      img.alt = spot.name + "徽章";
+
+      img.onerror = function() {
+        slot.innerHTML = "✦";
+      };
+
+      slot.appendChild(img);
+    } else {
+      slot.textContent = "＋";
+      slot.title = spot.name;
+    }
+
+    area.appendChild(slot);
   });
 }
 
-function stopTimer(){
-  if(timer){
-    clearInterval(timer);
-    timer = null;
-  }
-}
+/* ===== 更新地圖 ===== */
 
-function goSpot(i){
-  if(!started)return;
+function updateMap() {
+  spots.forEach((spot, index) => {
+    const button = document.getElementById("spot-" + index);
+    if (!button) return;
 
-  stopTimer();
-  current = i;
-  timerSpot = i;
-  remaining = EXPLORE_SECONDS;
+    const status = button.querySelector(".spot-status");
 
-  const s = spots[i];
+    button.classList.remove("visited", "collected");
 
-  document.getElementById("avatar").style.left = s[5]+"%";
-  document.getElementById("avatar").style.top = s[6]+"%";
-  document.getElementById("buddy").style.left = (s[5]+4)+"%";
-  document.getElementById("buddy").style.top = (s[6]+5)+"%";
-
-  document.getElementById("questTitle").textContent = s[0];
-  document.getElementById("questText").textContent = s[1]+"｜"+s[2];
-  document.getElementById("questGoal").textContent = s[3];
-  document.getElementById("rewardImg").src = badgePath(i);
-
-  document.getElementById("awardNotice").classList.remove("show");
-  document.getElementById("finishBtn").disabled = true;
-
-  if(done.has(i)){
-    document.getElementById("statusText").textContent = "這個景點已經探索完成！";
-    document.getElementById("timerText").textContent = "已完成";
-    document.getElementById("timerBar").style.width = "100%";
-    document.getElementById("finishBtn").textContent = "已收集徽章";
-    document.getElementById("finishBtn").disabled = true;
-  }else{
-    document.getElementById("statusText").textContent = "探索開始！請等待 30 秒";
-    document.getElementById("timerText").textContent = "00:30";
-    document.getElementById("timerBar").style.width = "0%";
-    document.getElementById("finishBtn").textContent = "探索中，請稍候";
-    startTimer(i);
-  }
-
-  render();
-}
-
-function startTimer(i){
-  const start = Date.now();
-
-  timer = setInterval(()=>{
-    if(current!==i){
-      stopTimer();
-      return;
+    if (collected.has(index)) {
+      button.classList.add("collected");
+      status.textContent = "✓ 已領取徽章";
+    } else if (visited.has(index)) {
+      button.classList.add("visited");
+      status.textContent = "✓ 已探索，待領取";
+    } else {
+      status.textContent = "尚未探索";
     }
-
-    const elapsed = Math.floor((Date.now()-start)/1000);
-    remaining = Math.max(0,EXPLORE_SECONDS-elapsed);
-
-    document.getElementById("timerText").textContent =
-      "00:"+String(remaining).padStart(2,"0");
-
-    document.getElementById("timerBar").style.width =
-      Math.min(100,elapsed/EXPLORE_SECONDS*100)+"%";
-
-    if(remaining<=0){
-      stopTimer();
-      document.getElementById("statusText").textContent = "探索完成！可以領取徽章了";
-      document.getElementById("timerText").textContent = "完成 ✨";
-      document.getElementById("finishBtn").disabled = false;
-      document.getElementById("finishBtn").textContent = "領取專屬徽章 ✨";
-    }
-  },250);
+  });
 }
 
-function finishTask(){
-  if(done.has(current))return;
-  if(remaining>0)return;
+/* ===== 進度 ===== */
 
-  done.add(current);
-  createSparkles();
-  render();
+function updateProgress() {
+  const count = collected.size;
+  const majorCount = spots.filter((spot, index) =>
+    spot.major && collected.has(index)
+  ).length;
 
-  const s = spots[current];
-  const notice = document.getElementById("awardNotice");
-  notice.innerHTML = '<img src="'+badgePath(current)+'"> <b>獲得徽章：</b>'+s[0];
-  notice.classList.add("show");
+  document.getElementById("visitedText").textContent =
+    visited.size + " / 21";
 
-  document.getElementById("statusText").textContent = "徽章已收進圖鑑！";
-  document.getElementById("finishBtn").textContent = "已收集徽章";
-  document.getElementById("finishBtn").disabled = true;
+  document.getElementById("majorCount").textContent =
+    majorCount + " / 9";
 
-  if(majorDone()===9){
-    setTimeout(()=>{
-      alert("恭喜！九大主要景點探索完成，獲得「探險家」稱號！");
-    },300);
-  }
-
-  if(done.size===21){
-    setTimeout(()=>{
-      document.getElementById("ending").classList.add("show");
-    },700);
-  }
+  document.getElementById("allCount").textContent =
+    count + " / 21";
 }
 
-function createSparkles(){
-  for(let i=0;i<20;i++){
-    const s=document.createElement("div");
-    s.className="sparkle";
-    s.textContent=["✨","⭐","💚","🌟"][Math.floor(Math.random()*4)];
-    s.style.left=Math.random()*90+"vw";
-    s.style.top=Math.random()*80+"vh";
-    document.body.appendChild(s);
-    setTimeout(()=>s.remove(),1000);
+/* ===== 成就判定 ===== */
+
+function checkAwards() {
+  const majorCount = spots.filter((spot, index) =>
+    spot.major && collected.has(index)
+  ).length;
+
+  if (majorCount >= 9 && !explorerAwardShown) {
+    explorerAwardShown = true;
+
+    showCongrats(
+      "恭喜完成九大景點！",
+      "獲得探險家徽章！",
+      "你已經探索暖暖的九大特色景點，成為勇敢的暖暖探險家！",
+      "assets/award-explorer.png"
+    );
+  }
+
+  if (collected.size >= 21 && !masterAwardShown) {
+    masterAwardShown = true;
+
+    showCongrats(
+      "恭喜探索全部 21 個景點！",
+      "獲得探險達人徽章！",
+      "你已經完成暖暖全區探索，成功解鎖探險達人的榮耀！",
+      "assets/award-master.png"
+    );
   }
 }
 
-function backHome(){
-  stopTimer();
-  document.getElementById("game").classList.remove("active");
+/* ===== 恭喜視窗 ===== */
+
+function showCongrats(title, subtitle, description, image) {
+  document.getElementById("congratsTitle").textContent = title;
+  document.getElementById("congratsSubtitle").textContent = subtitle;
+  document.getElementById("congratsDescription").textContent = description;
+  document.getElementById("awardImage").src = image;
+
+  createConfetti();
+
+  document.getElementById("congratsModal").classList.remove("hidden");
+}
+
+function createConfetti() {
+  const area = document.getElementById("confetti");
+  area.innerHTML = "";
+
+  const colors = ["#026493", "#86b649", "#2aabd5", "#f5c45d"];
+
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement("span");
+
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.top = Math.random() * -100 + "px";
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDelay = Math.random() * 3 + "s";
+    piece.style.animationDuration = 2 + Math.random() * 3 + "s";
+
+    area.appendChild(piece);
+  }
+}
+
+function closeCongrats() {
+  document.getElementById("congratsModal").classList.add("hidden");
+}
+
+/* ===== 返回與重置 ===== */
+
+function showHome() {
+  clearInterval(timerInterval);
+
+  document.getElementById("game").classList.add("hidden");
   document.getElementById("home").classList.remove("hidden");
-  document.getElementById("ending").classList.remove("show");
+  document.getElementById("characterSelect").classList.add("hidden");
 }
 
-render();
+function resetGame() {
+  clearInterval(timerInterval);
+
+  visited = new Set();
+  collected = new Set();
+
+  explorerAwardShown = false;
+  masterAwardShown = false;
+
+  timer = 30;
+  timerEnded = false;
+  claimed = false;
+
+  document.getElementById("congratsModal").classList.add("hidden");
+  document.getElementById("spotModal").classList.add("hidden");
+
+  buildMap();
+  buildBadges();
+  updateProgress();
+  startTimer();
+}
 </script>
+
 </body>
 </html>

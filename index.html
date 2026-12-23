@@ -634,7 +634,6 @@ button:hover{transform:translateY(-2px)}
 
       <!-- 中間標題與開始按鈕 -->
       <div class="home-center">
-        <img src="assets/characters.png" alt="探險隊角色">
         <p>準備好探索暖暖的秘密了嗎？</p>
         <button class="primary-btn" onclick="showCharacterSelect()">
           開始冒險
@@ -668,7 +667,7 @@ button:hover{transform:translateY(-2px)}
            id="girlCard"
            onclick="selectCharacter('girl')">
         <img src="assets/girl.png" alt="女孩">
-        <h3>女孩探險家</h3>
+        <h3>小優</h3>
         <p>勇敢又充滿好奇心</p>
       </div>
 
@@ -676,7 +675,7 @@ button:hover{transform:translateY(-2px)}
            id="boyCard"
            onclick="selectCharacter('boy')">
         <img src="assets/boy.png" alt="男孩">
-        <h3>男孩探險家</h3>
+        <h3>小帽</h3>
         <p>活力滿滿的探索高手</p>
       </div>
 
@@ -697,7 +696,7 @@ button:hover{transform:translateY(-2px)}
 
   <header class="game-header">
 
-    <div class="game-title">🧭 暖暖探險地圖</div>
+    <div class="game-title">地圖</div>
 
     <div class="header-info">
       <div class="info-pill">
@@ -719,7 +718,7 @@ button:hover{transform:translateY(-2px)}
     <div class="map-panel">
 
       <div class="panel-title">
-        <span>📍 暖暖區真實地圖</span>
+        <span>暖暖區地圖</span>
         <span class="map-tip">點擊徽章開始探索</span>
       </div>
 
@@ -735,7 +734,7 @@ button:hover{transform:translateY(-2px)}
         <img id="playerImage" src="assets/girl.png" alt="探險角色">
 
         <div>
-          <div class="player-name" id="playerName">女孩探險家</div>
+          <div class="player-name" id="playerName">探險家小優</div>
 
           <div class="progress-line">
             <div class="progress-fill" id="progressFill"></div>
@@ -749,20 +748,20 @@ button:hover{transform:translateY(-2px)}
       </div>
 
       <div class="quest-box">
-        <h3>🎒 今日任務</h3>
+        <h3> ● 任務</h3>
         <p>
           探索暖暖區的 21 個特色景點，完成每個景點的 10 秒探索，
           領取徽章並解鎖冒險成就！
         </p>
       </div>
 
-      <div class="badge-title">🏅 我的徽章收藏</div>
+      <div class="badge-title"> ● 我的徽章收藏</div>
 
       <div class="badge-grid" id="badgeGrid"></div>
 
       <div style="margin-top:15px;font-size:13px;color:#7a8f99;line-height:1.8">
-        ⭐ 收集 9 大景點徽章：解鎖探索者獎勵<br>
-        🌟 收集全部 21 個徽章：解鎖暖暖大師獎勵
+         ● 收集 9 大景點徽章：解鎖探索者獎勵<br>
+         ● 收集全部 21 個徽章：解鎖暖暖大師獎勵
       </div>
 
     </div>
@@ -787,7 +786,7 @@ button:hover{transform:translateY(-2px)}
     <!-- 右側任務資訊 -->
     <div class="quest-content">
 
-      <div class="quest-label">📍 LOCATION QUEST</div>
+      <div class="quest-label"> ● LOCATION QUEST</div>
 
       <h2 id="spotTitle">景點名稱</h2>
 
@@ -827,8 +826,6 @@ button:hover{transform:translateY(-2px)}
 <div class="modal hidden" id="congratsModal">
 
   <div class="modal-card">
-
-    <div class="confetti">🎉✨🎊</div>
 
     <h2 id="awardTitle">恭喜完成冒險！</h2>
 
@@ -1049,10 +1046,10 @@ function openSpot(index){
 
       clearInterval(timerInterval);
 
-      document.getElementById("timerMessage").textContent="🎉 探索完成！可以領取徽章了！";
+      document.getElementById("timerMessage").textContent=" 探索完成！可以領取徽章了！";
 
       claimBtn.disabled=false;
-      claimBtn.textContent="🏅 領取徽章";
+      claimBtn.textContent=" ● 領取徽章";
 
     }
 
@@ -1197,7 +1194,7 @@ function checkAwards(){
     awardMasterShown=true;
 
     showAward(
-      "恭喜成為暖暖探險大師！",
+      "恭喜成為暖暖探險達人！",
       "你已經收集完暖暖 21 個景點徽章，完成全部冒險！",
       "assets/award-master.png"
     );

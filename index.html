@@ -27,7 +27,8 @@ body{
   font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
   background:#fff;
   color:var(--dark);
-  overflow-x:hidden;
+  overflow:hidden;
+  height:100vh;
 }
 
 button{
@@ -261,12 +262,17 @@ img{max-width:100%;display:block}
 
 .game-page{
   background:#f6fbfd;
-  padding:20px;
+  padding:14px 20px;
+  height:100vh;
+  overflow:hidden;
 }
 
 .game-wrap{
   max-width:1450px;
+  height:100%;
   margin:auto;
+  display:flex;
+  flex-direction:column;
 }
 
 /* 頂部同一排 */
@@ -279,8 +285,9 @@ img{max-width:100%;display:block}
   flex-wrap:nowrap;
   gap:15px;
   width:100%;
-  margin-bottom:20px;
-  padding:18px 22px;
+  margin-bottom:14px;
+  padding:14px 22px;
+  flex-shrink:0;
   background:#fff;
   border-radius:20px;
   box-shadow:var(--shadow);
@@ -328,8 +335,10 @@ img{max-width:100%;display:block}
 .game-layout{
   display:grid;
   grid-template-columns:minmax(0,1.7fr) minmax(300px,.8fr);
-  gap:20px;
-  align-items:start;
+  gap:16px;
+  align-items:stretch;
+  flex:1;
+  min-height:0;
 }
 
 .map-card,
@@ -371,7 +380,8 @@ img{max-width:100%;display:block}
 }
 
 #realMap{
-  height:650px;
+  height:calc(100vh - 170px);
+  min-height:300px;
   width:100%;
   background:#e9f4e7;
 }
@@ -395,7 +405,10 @@ img{max-width:100%;display:block}
 .side-panel{
   display:flex;
   flex-direction:column;
-  gap:18px;
+  gap:12px;
+  min-height:0;
+  overflow-y:auto;
+  scrollbar-width:thin;
 }
 
 .side-card{padding:23px}
@@ -411,7 +424,7 @@ img{max-width:100%;display:block}
   object-fit:contain;
   background:#effaff;
   border-radius:20px;
-  padding:5px;
+  padding:7px;
 }
 
 .player-info h3{
@@ -462,14 +475,14 @@ img{max-width:100%;display:block}
 
 .badge-grid{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:10px;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:7px;
 }
 
 .badge-item{
   aspect-ratio:1;
   background:#f1f7fa;
-  border-radius:15px;
+  border-radius:50%;
   display:flex;
   align-items:center;
   justify-content:center;
@@ -511,20 +524,27 @@ img{max-width:100%;display:block}
 /* 自製地圖徽章 */
 
 .custom-marker{
-  width:52px;
-  height:52px;
+  width:46px;
+  height:46px;
   background:#fff;
   border:3px solid var(--sky);
   border-radius:50%;
-  padding:3px;
-  box-shadow:0 5px 15px rgba(2,100,147,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+  box-shadow:0 4px 12px rgba(2,100,147,.22);
   transition:.25s;
 }
+.custom-marker.major-marker{border-color:var(--blue);background:#eaf6fb;}
+.custom-marker.small-marker{border-color:var(--green);background:#f1f8e8;}
+.custom-marker.done{border-color:#e2a43b;background:#fff7e7;}
 
 .custom-marker img{
-  width:100%;
-  height:100%;
+  width:72%;
+  height:72%;
   object-fit:contain;
+  display:block;
 }
 
 .custom-marker.done{
@@ -714,16 +734,22 @@ img{max-width:100%;display:block}
 /* 手機 */
 
 @media(max-width:950px){
-  .game-layout{grid-template-columns:1fr}
-  #realMap{height:520px}
+  .game-layout{grid-template-columns:1fr;overflow-y:auto;}
+  #realMap{height:48vh;}
+  .side-panel{overflow:visible;}
 }
 
 @media(max-width:650px){
-  .game-page{padding:10px}
+  .game-page{padding:8px;height:100vh;overflow:hidden}
+  .game-wrap{height:100%;}
+  .game-layout{display:block;overflow-y:auto;}
+  .map-card{margin-bottom:10px;}
+  #realMap{height:45vh;min-height:250px;}
 
   .game-header{
     flex-wrap:wrap;
-    padding:15px;
+    padding:10px;
+    margin-bottom:8px;
   }
 
   .game-title{
@@ -1157,12 +1183,12 @@ function initMap(){
     const icon=L.divIcon({
       className:"",
       html:`
-        <div class="custom-marker" id="marker-${index}">
+        <div class="custom-marker ${spot.major ? "major-marker" : "small-marker"}" id="marker-${index}">
           <img src="assets/badge-${badgeNum}.png" alt="徽章">
         </div>
       `,
-      iconSize:[58,58],
-      iconAnchor:[29,29]
+      iconSize:[46,46],
+      iconAnchor:[23,23]
     });
 
     const marker=L.marker([spot.lat,spot.lng],{icon}).addTo(map);

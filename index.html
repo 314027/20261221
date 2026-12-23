@@ -695,10 +695,8 @@ button:hover{transform:translateY(-2px)}
 <section id="game" class="hidden">
 
   <header class="game-header">
-
-    <div class="game-title"> <p>基隆哪裡趣<p>
-
-    <div class="header-info">
+<div class="game-title"> <p>基隆哪裡趣<p>
+  <div class="header-info">
       <div class="info-pill">
         已探索：<span id="visitedCount">0</span>/21
       </div>
@@ -931,10 +929,10 @@ function confirmCharacter(){
 
   if(selectedCharacter==="girl"){
     image.src="assets/girl.png";
-    name.textContent="女孩探險家";
+    name.textContent="探險家小優";
   }else{
     image.src="assets/boy.png";
-    name.textContent="男孩探險家";
+    name.textContent="探險家小冒";
   }
 
   showScreen("game");

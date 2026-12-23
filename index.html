@@ -1226,7 +1226,7 @@ function openSpot(index){
       document.getElementById("timerCaption").textContent="探索完成！";
       document.getElementById("questHint").textContent="恭喜完成探索，領取你的專屬徽章吧！";
       claim.disabled=false;
-      claim.textContent="領取徽章 🎉";
+      claim.textContent="領取徽章";
     }
   },1000);
 }
@@ -1310,9 +1310,9 @@ function checkAwards(){
   if(majorCount>=9&&!awardShown.explorer){
     awardShown.explorer=true;
     showAward(
-      "暖暖探索者！",
+      "暖暖探險大師！",
       "award-explorer.png",
-      "你已收集全部 9 大景點徽章，解鎖探索者成就！"
+      "你已收集全部 9 大景點徽章，解鎖探險大師成就！"
     );
     return;
   }
@@ -1320,9 +1320,9 @@ function checkAwards(){
   if(explored.size===21&&!awardShown.master){
     awardShown.master=true;
     showAward(
-      "暖暖探索大師！",
+      "暖暖探險達人！",
       "award-master.png",
-      "你已完成全部 21 個景點，成為真正的暖暖探索大師！"
+      "你已完成全部 21 個景點，成為真正的暖暖探險達人！"
     );
   }
 }

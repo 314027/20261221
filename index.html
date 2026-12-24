@@ -816,6 +816,26 @@ img{max-width:100%;display:block}
 
   .side-card{padding:18px}
 }
+
+/* 徽章查看與動畫：不改動原本地圖座標、圖片尺寸與版面 */
+.badge-item{cursor:pointer;transition:transform .22s ease,box-shadow .22s ease}
+.badge-item:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 7px 18px rgba(2,100,147,.16)}
+.badge-item.got{box-shadow:0 0 0 3px rgba(134,182,73,.18)}
+.custom-marker{transition:filter .25s ease}
+.custom-marker.done{animation:markerGlow 2.2s ease-in-out infinite}
+@keyframes markerGlow{0%,100%{filter:drop-shadow(0 0 1px rgba(134,182,73,.2))}50%{filter:drop-shadow(0 0 7px rgba(134,182,73,.65))}}
+.badge-detail-modal{position:fixed;inset:0;background:rgba(17,45,60,.58);backdrop-filter:blur(5px);z-index:10000;display:none;align-items:center;justify-content:center;padding:20px}
+.badge-detail-modal.show{display:flex}
+.badge-detail-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:badgeDetailPop .32s ease}
+.badge-detail-image-wrap{width:118px;height:118px;margin:0 auto 16px;border-radius:50%;background:#f1f7fa;border:4px solid #2aabd5;padding:12px;display:flex;align-items:center;justify-content:center}
+.badge-detail-image-wrap.done{border-color:#86b649;background:#f2f9e8}
+.badge-detail-image-wrap img{width:100%;height:100%;object-fit:contain}
+.badge-detail-card h2{color:#026493;margin:8px 0 12px}
+.badge-detail-card p{color:#6f8997;line-height:1.8}
+.badge-detail-status{display:inline-block;background:#edf6fa;color:#026493;border-radius:24px;padding:8px 15px;font-weight:800;font-size:13px;margin:8px 0 15px}
+.badge-detail-close{display:block;margin:10px auto 0;background:#026493;color:#fff;padding:11px 25px;border-radius:25px;font-weight:800}
+@keyframes badgeDetailPop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
 </style>
 </head>
 
@@ -950,6 +970,17 @@ img{max-width:100%;display:block}
     </div>
   </div>
 </section>
+
+<!-- 徽章詳細資訊視窗 -->
+<div class="badge-detail-modal" id="badgeDetailModal" onclick="if(event.target===this)closeBadgeDetail()">
+  <div class="badge-detail-card">
+    <div class="badge-detail-image-wrap" id="badgeDetailImageWrap"><img id="badgeDetailImage" src="" alt="景點徽章"></div>
+    <h2 id="badgeDetailTitle">景點名稱</h2>
+    <p id="badgeDetailDescription">景點介紹</p>
+    <div class="badge-detail-status" id="badgeDetailStatus">尚未探索</div>
+    <button class="badge-detail-close" onclick="closeBadgeDetail()">關閉</button>
+  </div>
+</div>
 
 <!-- 景點任務視窗 -->
 <div class="modal" id="spotModal">
@@ -1287,6 +1318,21 @@ function claimBadge(){
 
 /* 更新徽章 */
 
+
+/* 點擊收藏徽章查看景點介紹 */
+function openBadgeDetail(index){
+  const spot=spots[index];
+  const num=String(index+1).padStart(2,"0");
+  const done=explored.has(index);
+  document.getElementById("badgeDetailImage").src=`assets/badge-${num}.png`;
+  document.getElementById("badgeDetailTitle").textContent=spot.name;
+  document.getElementById("badgeDetailDescription").textContent=spot.desc||spot.description||"這是暖暖區值得探索的特色地點。";
+  document.getElementById("badgeDetailStatus").textContent=done?"✓ 已探索完成，徽章已收集":"尚未探索｜前往地圖完成任務即可收集";
+  document.getElementById("badgeDetailImageWrap").classList.toggle("done",done);
+  document.getElementById("badgeDetailModal").classList.add("show");
+}
+function closeBadgeDetail(){document.getElementById("badgeDetailModal").classList.remove("show");}
+
 function buildBadges(){
   const grid=document.getElementById("badgeGrid");
   grid.innerHTML="";
@@ -1296,6 +1342,9 @@ function buildBadges(){
     const item=document.createElement("div");
 
     item.className="badge-item "+(explored.has(index)?"got":"locked");
+    item.style.cursor="pointer";
+    item.title="點擊查看徽章與景點介紹";
+    item.addEventListener("click",()=>openBadgeDetail(index));
     item.title=spot.name;
 
     item.innerHTML=`<img src="assets/badge-${num}.png" alt="${spot.name}徽章">`;

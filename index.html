@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -88,6 +89,11 @@ img{max-width:100%;display:block}
 @keyframes markerFloat{
   0%,100%{margin-top:0}
   50%{margin-top:-3px}
+}
+
+@keyframes hudEnter{
+  from{opacity:0;transform:translate(-20px,20px)}
+  to{opacity:1;transform:translate(0,0)}
 }
 
 /* 首頁 */
@@ -282,12 +288,114 @@ img{max-width:100%;display:block}
 .game-page{
   background:#f6fbfd;
   padding:20px;
+  position:relative;
+  isolation:isolate;
 }
 
 .game-wrap{
   max-width:1450px;
   margin:auto;
+  position:relative;
+  z-index:1;
 }
+
+/* 左下角探險家 HUD */
+
+.explorer-hud{
+  position:fixed;
+  left:24px;
+  bottom:22px;
+
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+
+  z-index:8000;
+  pointer-events:none;
+
+  animation:hudEnter .8s ease;
+}
+
+/* 角色圖片不加背景、不加外框 */
+
+.hud-character{
+  width:125px;
+  height:155px;
+
+  object-fit:contain;
+  object-position:center bottom;
+
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:0;
+
+  filter:drop-shadow(0 5px 10px rgba(2,100,147,.12));
+  animation:float 4s ease-in-out infinite;
+}
+
+/* 探險家資訊面板 */
+
+.hud-info{
+  width:205px;
+  padding:15px 18px;
+
+  background:rgba(255,255,255,.94);
+  border:1px solid rgba(42,171,213,.16);
+  border-radius:20px;
+
+  box-shadow:0 10px 30px rgba(2,100,147,.12);
+  backdrop-filter:blur(12px);
+
+  margin-bottom:12px;
+}
+
+.hud-player-name{
+  font-size:19px;
+  font-weight:1000;
+  color:var(--blue);
+  margin-bottom:4px;
+}
+
+.hud-player-caption{
+  font-size:9px;
+  letter-spacing:1.5px;
+  color:#89a3af;
+  margin-bottom:17px;
+}
+
+.hud-progress-title{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+
+  font-size:12px;
+  font-weight:900;
+  color:var(--dark);
+
+  margin-bottom:8px;
+}
+
+.hud-progress-track{
+  width:100%;
+  height:10px;
+
+  background:#eaf2f5;
+  border-radius:30px;
+  overflow:hidden;
+}
+
+.hud-progress-fill{
+  width:0%;
+  height:100%;
+
+  background:linear-gradient(90deg,var(--sky),var(--green));
+  border-radius:30px;
+
+  transition:width .6s ease;
+}
+
+/* 遊戲頂部 */
 
 .game-header{
   display:flex;
@@ -418,54 +526,6 @@ img{max-width:100%;display:block}
 
 .side-card{padding:23px}
 
-.player-info{
-  display:flex;
-  align-items:center;
-  gap:15px;
-}
-
-.player-avatar{
-  width:90px;height:90px;
-  object-fit:contain;
-  background:#effaff;
-  border-radius:20px;
-  padding:5px;
-}
-
-.player-info h3{
-  color:var(--blue);
-  margin:0 0 8px;
-}
-
-.player-info p{
-  color:#829ba7;
-  font-size:13px;
-  margin:0;
-}
-
-.progress-title{
-  display:flex;
-  justify-content:space-between;
-  font-weight:800;
-  font-size:13px;
-  margin:22px 0 10px;
-}
-
-.progress-track{
-  height:12px;
-  background:#eaf2f5;
-  border-radius:20px;
-  overflow:hidden;
-}
-
-.progress-fill{
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,var(--sky),var(--green));
-  border-radius:20px;
-  transition:width .5s;
-}
-
 .task-card h3,
 .badge-card h3{
   margin:0 0 15px;
@@ -491,9 +551,7 @@ img{max-width:100%;display:block}
   user-select:none;
 }
 
-.badge-carousel.dragging{
-  cursor:grabbing;
-}
+.badge-carousel.dragging{cursor:grabbing}
 
 .badge-track{
   display:flex;
@@ -509,16 +567,21 @@ img{max-width:100%;display:block}
   width:90px;
   height:90px;
   flex:0 0 90px;
+
   background:#f1f7fa;
   border-radius:18px;
+
   display:flex;
   align-items:center;
   justify-content:center;
+
   position:relative;
   padding:7px;
+
   cursor:pointer;
   border:2px solid #e2edf2;
   overflow:hidden;
+
   transition:transform .25s,box-shadow .25s,border-color .25s,background .25s;
 }
 
@@ -537,17 +600,10 @@ img{max-width:100%;display:block}
   z-index:2;
 }
 
-.badge-item:hover img{
-  transform:scale(1.08);
-}
+.badge-item:hover img{transform:scale(1.08)}
+.badge-item:active{transform:scale(.94)}
 
-.badge-item:active{
-  transform:scale(.94);
-}
-
-.badge-item.locked{
-  background:#f5f8fa;
-}
+.badge-item.locked{background:#f5f8fa}
 
 .badge-item.locked img{
   filter:grayscale(1);
@@ -569,32 +625,29 @@ img{max-width:100%;display:block}
   box-shadow:0 0 0 2px rgba(134,182,73,.12),0 7px 18px rgba(134,182,73,.16);
 }
 
-.badge-item.got img{
-  animation:badgeShine 3.5s ease-in-out infinite;
-}
-
-.badge-item.major-badge{
-  border-color:#b9e2f1;
-}
-
-.badge-item.minor-badge{
-  border-color:#d6e8bf;
-}
+.badge-item.got img{animation:badgeShine 3.5s ease-in-out infinite}
+.badge-item.major-badge{border-color:#b9e2f1}
+.badge-item.minor-badge{border-color:#d6e8bf}
 
 .badge-item.got:after{
   content:"✓";
   position:absolute;
   right:4px;
   top:3px;
+
   background:var(--green);
   color:white;
+
   font-size:10px;
   font-weight:900;
+
   width:17px;
   height:17px;
+
   border-radius:50%;
   display:grid;
   place-items:center;
+
   pointer-events:none;
 }
 
@@ -616,12 +669,15 @@ img{max-width:100%;display:block}
 .award-gallery-item{
   flex:1;
   min-width:0;
+
   background:linear-gradient(145deg,#f3faff,#eef7e5);
   border:2px solid #e2edf2;
   border-radius:20px;
+
   padding:12px 8px;
   text-align:center;
   cursor:pointer;
+
   position:relative;
   overflow:hidden;
   transition:.3s;
@@ -641,9 +697,7 @@ img{max-width:100%;display:block}
   transition:transform .35s;
 }
 
-.award-gallery-item:hover img{
-  transform:scale(1.12) rotate(3deg);
-}
+.award-gallery-item:hover img{transform:scale(1.12) rotate(3deg)}
 
 .award-gallery-item h4{
   margin:6px 0;
@@ -676,22 +730,24 @@ img{max-width:100%;display:block}
   border-color:#d6e8bf;
 }
 
-.award-gallery-item.unlocked img{
-  animation:badgeShine 3.5s infinite;
-}
+.award-gallery-item.unlocked img{animation:badgeShine 3.5s infinite}
 
 .award-gallery-item.unlocked:before{
   content:"✓";
   position:absolute;
   top:7px;
   right:7px;
+
   width:20px;
   height:20px;
+
   display:grid;
   place-items:center;
+
   border-radius:50%;
   background:var(--green);
   color:#fff;
+
   font-size:12px;
   font-weight:900;
 }
@@ -716,15 +772,19 @@ img{max-width:100%;display:block}
   height:min(280px,72vw);
   object-fit:contain;
   margin:12px auto 22px;
+
   padding:0;
   border:0;
   border-radius:0;
   background:transparent;
+
   filter:drop-shadow(0 12px 18px rgba(2,100,147,.16));
   cursor:grab;
+
   transform-style:preserve-3d;
   transition:transform .18s ease,filter .25s ease;
   animation:float 3.5s ease-in-out infinite;
+
   user-select:none;
   -webkit-user-drag:none;
 }
@@ -734,15 +794,8 @@ img{max-width:100%;display:block}
   transform:perspective(700px) rotateX(var(--tilt-y,0deg)) rotateY(var(--tilt-x,0deg)) scale(1.13);
 }
 
-.badge-detail-card h2{
-  color:var(--blue);
-  margin:8px 0;
-}
-
-.badge-detail-card p{
-  color:#718b98;
-  line-height:1.8;
-}
+.badge-detail-card h2{color:var(--blue);margin:8px 0}
+.badge-detail-card p{color:#718b98;line-height:1.8}
 
 .badge-status{
   display:inline-block;
@@ -775,13 +828,17 @@ img{max-width:100%;display:block}
   position:relative;
   width:52px;
   height:52px;
+
   box-sizing:border-box;
   border:3px solid var(--sky);
   border-radius:50%;
+
   padding:0;
   overflow:hidden;
+
   background:#fff;
   box-shadow:0 5px 15px rgba(2,100,147,.25);
+
   transition:.25s;
   animation:markerFloat 3.8s ease-in-out infinite;
 }
@@ -799,6 +856,7 @@ img{max-width:100%;display:block}
 .custom-marker.done{
   border-color:#e3ae37;
   background:#fff8df;
+
   box-shadow:0 0 0 4px rgba(227,174,55,.18),0 7px 18px rgba(180,130,20,.25);
 }
 
@@ -807,14 +865,18 @@ img{max-width:100%;display:block}
   position:absolute;
   right:0;
   top:0;
+
   width:17px;
   height:17px;
+
   background:#86b649;
   color:#fff;
   border:1px solid #fff;
   border-radius:50%;
+
   font-size:10px;
   font-weight:900;
+
   display:grid;
   place-items:center;
   z-index:3;
@@ -822,36 +884,38 @@ img{max-width:100%;display:block}
 
 .custom-marker img{
   display:block;
+
   width:100%;
   height:100%;
   max-width:100%;
   max-height:100%;
+
   object-fit:cover;
   object-position:center;
+
   border-radius:50%;
   overflow:hidden;
 }
 
-.custom-marker:hover{
-  transform:scale(1.15);
-  z-index:5;
-}
+.custom-marker:hover{transform:scale(1.15);z-index:5}
 
-.leaflet-popup-content-wrapper{
-  border-radius:15px;
-}
+.leaflet-popup-content-wrapper{border-radius:15px}
 
 /* 任務彈窗 */
 
 .modal{
   position:fixed;
   inset:0;
+
   background:rgba(18,48,65,.6);
   backdrop-filter:blur(7px);
+
   z-index:9999;
+
   display:none;
   align-items:center;
   justify-content:center;
+
   padding:20px;
 }
 
@@ -859,11 +923,14 @@ img{max-width:100%;display:block}
 
 .quest-modal{
   width:min(900px,100%);
+
   background:#fff;
   border-radius:28px;
   overflow:hidden;
+
   display:grid;
   grid-template-columns:1fr 1fr;
+
   animation:pop .4s;
   max-height:90vh;
 }
@@ -872,26 +939,32 @@ img{max-width:100%;display:block}
   background:#edf8fc;
   min-height:350px;
   height:100%;
+
   display:flex;
   align-items:stretch;
   justify-content:stretch;
+
   padding:0;
   overflow:hidden;
 }
 
 .quest-image img{
   display:block;
+
   width:100%;
   height:100%;
   min-height:350px;
   max-height:500px;
+
   object-fit:cover;
   object-position:center;
+
   border-radius:0;
 }
 
 .quest-content{
   padding:30px;
+
   display:flex;
   flex-direction:column;
   justify-content:center;
@@ -910,10 +983,7 @@ img{max-width:100%;display:block}
   margin:12px 0;
 }
 
-.quest-content p{
-  color:#6f8996;
-  line-height:1.9;
-}
+.quest-content p{color:#6f8996;line-height:1.9}
 
 .timer-box{
   background:#eef8fc;
@@ -929,10 +999,7 @@ img{max-width:100%;display:block}
   font-weight:1000;
 }
 
-.timer-caption{
-  color:#7d99a6;
-  font-size:12px;
-}
+.timer-caption{color:#7d99a6;font-size:12px}
 
 .timer-progress{
   height:8px;
@@ -955,10 +1022,7 @@ img{max-width:100%;display:block}
   flex-wrap:wrap;
 }
 
-.quest-actions button{
-  flex:1;
-  min-width:120px;
-}
+.quest-actions button{flex:1;min-width:120px}
 
 .claim-btn{
   background:var(--green);
@@ -994,23 +1058,19 @@ img{max-width:100%;display:block}
   overflow:hidden;
 }
 
-.award-content h2{
-  color:var(--blue);
-  font-size:28px;
-}
+.award-content h2{color:var(--blue);font-size:28px}
 
 .award-image{
   width:min(340px,80vw);
   height:min(340px,80vw);
+
   object-fit:contain;
   margin:20px auto;
+
   animation:unlockedPop .6s ease,awardGlow 3s infinite;
 }
 
-.award-content p{
-  color:#76919e;
-  line-height:1.8;
-}
+.award-content p{color:#76919e;line-height:1.8}
 
 .award-btn{
   background:var(--blue);
@@ -1036,19 +1096,15 @@ img{max-width:100%;display:block}
 .award-detail-image{
   width:min(350px,82vw);
   height:min(350px,82vw);
+
   object-fit:contain;
   margin:15px auto;
+
   animation:float 3.5s infinite,awardGlow 3s infinite;
 }
 
-.award-detail-card h2{
-  color:var(--blue);
-}
-
-.award-detail-card p{
-  color:#718b98;
-  line-height:1.8;
-}
+.award-detail-card h2{color:var(--blue)}
+.award-detail-card p{color:#718b98;line-height:1.8}
 
 .award-detail-close{
   background:var(--blue);
@@ -1059,12 +1115,14 @@ img{max-width:100%;display:block}
   margin-top:12px;
 }
 
-/* 手機 */
+/* 平板 */
 
 @media(max-width:950px){
   .game-layout{grid-template-columns:1fr}
   #realMap{height:520px}
 }
+
+/* 手機 */
 
 @media(max-width:650px){
   .game-page{padding:10px}
@@ -1121,6 +1179,7 @@ img{max-width:100%;display:block}
   .quest-image img{min-height:220px;max-height:230px}
   .quest-content{padding:22px}
   .quest-content h2{font-size:23px}
+
   .map-top{padding:16px}
   .map-top h2{font-size:18px}
   .side-card{padding:18px}
@@ -1131,13 +1190,38 @@ img{max-width:100%;display:block}
     flex-basis:75px;
   }
 
-  .award-gallery-item img{
-    height:85px;
+  .award-gallery-item img{height:85px}
+  .award-gallery-item h4{font-size:11px}
+
+  /* 手機 HUD */
+
+  .explorer-hud{
+    left:8px;
+    bottom:10px;
+    gap:5px;
   }
 
-  .award-gallery-item h4{
-    font-size:11px;
+  .hud-character{
+    width:75px;
+    height:105px;
   }
+
+  .hud-info{
+    width:145px;
+    padding:10px 12px;
+    margin-bottom:5px;
+    border-radius:15px;
+  }
+
+  .hud-player-name{font-size:15px}
+
+  .hud-player-caption{
+    font-size:8px;
+    margin-bottom:12px;
+  }
+
+  .hud-progress-title{font-size:10px}
+  .hud-progress-track{height:7px}
 }
 </style>
 </head>
@@ -1204,6 +1288,41 @@ img{max-width:100%;display:block}
 <!-- 遊戲 -->
 
 <section id="game" class="screen game-page">
+
+  <!-- 左下角探險家浮動 HUD -->
+
+  <div class="explorer-hud" id="explorerHud">
+
+    <img
+      id="playerAvatar"
+      class="hud-character"
+      src="assets/girl.png"
+      alt="探險家角色"
+    >
+
+    <div class="hud-info">
+
+      <div class="hud-player-name" id="playerName">
+        探險家小優
+      </div>
+
+      <div class="hud-player-caption">
+        NUANNUAN EXPLORER
+      </div>
+
+      <div class="hud-progress-title">
+        <span>探索進度</span>
+        <span id="progressPercent">0%</span>
+      </div>
+
+      <div class="hud-progress-track">
+        <div class="hud-progress-fill" id="progressFill"></div>
+      </div>
+
+    </div>
+
+  </div>
+
   <div class="game-wrap">
 
     <header class="game-header">
@@ -1237,24 +1356,7 @@ img{max-width:100%;display:block}
 
       <aside class="side-panel">
 
-        <div class="side-card">
-          <div class="player-info">
-            <img id="playerAvatar" class="player-avatar" src="assets/girl.png" alt="角色">
-            <div>
-              <h3 id="playerName">探險家小優</h3>
-              <p>暖暖探索小隊成員</p>
-            </div>
-          </div>
-
-          <div class="progress-title">
-            <span>探索進度</span>
-            <span id="progressPercent">0%</span>
-          </div>
-
-          <div class="progress-track">
-            <div class="progress-fill" id="progressFill"></div>
-          </div>
-        </div>
+        <!-- 任務卡 -->
 
         <div class="side-card task-card">
           <h3>● 任務</h3>
@@ -1872,6 +1974,7 @@ function stopBadgeDragging(){
 
 badgeCarousel.addEventListener("pointerup",stopBadgeDragging);
 badgeCarousel.addEventListener("pointercancel",stopBadgeDragging);
+
 badgeCarousel.addEventListener("pointerleave",()=>{
   if(badgeIsDragging){
     stopBadgeDragging();
